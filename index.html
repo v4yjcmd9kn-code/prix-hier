@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Le Prix d'Hier, le jeu quotidien des prix et de la finance</title>
+  <meta name="description" content="Chaque jour, devinez un prix ou une valeur du passé : CAC 40, Bitcoin, Livret A, baguette… 5 essais, des indices « plus » ou « moins », et un score à partager. Gratuit, sans compte.">
+  <meta property="og:title" content="Le Prix d'Hier">
+  <meta property="og:description" content="Une question par jour : devinez un prix ou une valeur du passé en 5 essais.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#14532d">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪙</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="entete">
+    <button class="icone" id="btn-aide" type="button" aria-label="Comment jouer">?</button>
+    <div class="titre">
+      <h1>Le Prix d'Hier</h1>
+      <p class="sous-titre" id="numero">Le jeu quotidien des prix d'autrefois</p>
+    </div>
+    <button class="icone" id="btn-stats" type="button" aria-label="Mes statistiques">📊</button>
+  </header>
+
+  <main class="jeu">
+    <section class="carte-question" aria-live="polite">
+      <p class="categorie" id="categorie"></p>
+      <h2 id="question">Chargement…</h2>
+      <p class="consigne" id="consigne"></p>
+    </section>
+
+    <ol class="essais" id="essais" aria-label="Vos essais"></ol>
+
+    <form class="saisie" id="formulaire" autocomplete="off">
+      <label class="visuellement-cache" for="reponse">Votre réponse</label>
+      <div class="champ">
+        <input id="reponse" name="reponse" type="text" inputmode="decimal" placeholder="Votre estimation" required>
+        <span class="unite" id="unite"></span>
+      </div>
+      <button type="submit" id="valider">Valider</button>
+    </form>
+    <p class="message" id="message" role="status"></p>
+
+    <section class="resultat" id="resultat" hidden>
+      <p class="verdict" id="verdict"></p>
+      <p class="bonne-reponse">La réponse : <strong id="bonne-reponse"></strong></p>
+      <p class="anecdote" id="anecdote"></p>
+      <p class="source">Source : <a id="source" href="#" target="_blank" rel="noopener"></a></p>
+      <p class="avertissement-donnee" id="avertissement-donnee" hidden>⚠️ Cette valeur n'a pas encore été vérifiée sur une source officielle.</p>
+      <button type="button" class="partager" id="btn-partager">Partager mon score</button>
+      <p class="prochaine">Prochaine question dans <strong id="compte-a-rebours">--:--:--</strong></p>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <p><strong>Ceci n'est pas un conseil en investissement.</strong> Le Prix d'Hier est un jeu éducatif : les valeurs passées ne préjugent pas des valeurs futures.</p>
+    <p><a href="sources.html">Sources et questions passées</a> · Aucun compte, aucun cookie publicitaire : votre progression reste dans votre navigateur.</p>
+  </footer>
+
+  <dialog id="fenetre-aide">
+    <h2>Comment jouer</h2>
+    <p>Chaque jour, une nouvelle question sur un prix ou une valeur du passé.</p>
+    <ul>
+      <li>Vous avez <strong>5 essais</strong> pour trouver la bonne valeur.</li>
+      <li>Après chaque essai, on vous dit si c'est <strong>⬆️ plus</strong> ou <strong>⬇️ moins</strong>.</li>
+      <li>La couleur indique si vous êtes proche : 🟥 froid (à plus de 50 %), 🟧 tiède (moins de 50 %), 🟨 chaud (moins de 20 %), 🟩 gagné.</li>
+      <li>Pas besoin d'être exact au centime : une réponse assez proche suffit (en général à 5 % près).</li>
+    </ul>
+    <p>Écrivez les nombres comme vous voulez : <em>6922,33</em>, <em>6 922</em> ou <em>0.75</em>.</p>
+    <p>Une nouvelle question arrive chaque jour à minuit, heure de Paris.</p>
+    <form method="dialog"><button type="submit">C'est parti !</button></form>
+  </dialog>
+
+  <dialog id="fenetre-stats">
+    <h2>Mes statistiques</h2>
+    <div class="stats">
+      <div><strong id="stat-parties">0</strong><span>parties</span></div>
+      <div><strong id="stat-victoires">0</strong><span>% de victoires</span></div>
+      <div><strong id="stat-serie">0</strong><span>série en cours</span></div>
+      <div><strong id="stat-record">0</strong><span>meilleure série</span></div>
+    </div>
+    <h3>Nombre d'essais pour gagner</h3>
+    <div class="distribution" id="distribution"></div>
+    <form method="dialog"><button type="submit">Fermer</button></form>
+  </dialog>
+
+  <script src="questions.js"></script>
+  <script src="jeu.js"></script>
+</body>
+</html>

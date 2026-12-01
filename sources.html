@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sources et questions passées · Le Prix d'Hier</title>
+  <meta name="description" content="D'où viennent les chiffres du Prix d'Hier, et les réponses des questions passées.">
+  <meta name="theme-color" content="#14532d">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪙</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="page">
+    <a class="retour" href="index.html">← Retour au jeu</a>
+    <h1>Sources et questions passées</h1>
+
+    <h2>D'où viennent les chiffres ?</h2>
+    <p>Chaque réponse est accompagnée de sa source. Nous privilégions les sources officielles et statistiques :
+      l'INSEE, la Banque de France, la Banque centrale européenne, Euronext, les textes officiels, et à défaut des
+      médias économiques reconnus. Les prix anciens sont donnés dans la monnaie de l'époque (francs avant 2002), sans
+      correction de l'inflation.</p>
+    <p>Certaines valeurs sont marquées <span class="badge-a-verifier">à vérifier</span> : elles sont connues et
+      largement citées, mais nous n'avons pas encore pu les confirmer sur une source officielle. Nous les confirmerons ou les
+      corrigerons au fur et à mesure.</p>
+
+    <h2>Ceci n'est pas un conseil</h2>
+    <p>Le Prix d'Hier est un jeu éducatif et gratuit. Rien sur ce site n'est un conseil en investissement, une
+      recommandation d'achat ou de vente, ni une incitation à épargner d'une manière plutôt qu'une autre.
+      Les performances passées ne préjugent pas des performances futures.</p>
+
+    <h2>Vos données</h2>
+    <p>Il n'y a ni compte, ni inscription, ni cookie publicitaire. Vos essais et vos statistiques sont gardés
+      uniquement dans votre navigateur et ne nous sont jamais envoyés. Vider les données du site les efface.</p>
+
+    <h2>Les questions passées</h2>
+    <p id="intro-archive">Les réponses apparaissent ici le lendemain de chaque question.</p>
+    <ol class="archive" id="archive" reversed></ol>
+  </main>
+
+  <footer class="pied">
+    <p><strong>Ceci n'est pas un conseil en investissement.</strong> <a href="index.html">Jouer à la question du jour</a></p>
+  </footer>
+
+  <script src="questions.js"></script>
+  <script src="jeu.js"></script>
+  <script>
+    (function () {
+      var ph = window.PrixHier;
+      var aujourdhui = ph.numeroDuJour();
+      var liste = document.getElementById("archive");
+      if (aujourdhui <= 1) {
+        document.getElementById("intro-archive").textContent =
+          "Le jeu vient de commencer : la première réponse apparaîtra ici demain.";
+        return;
+      }
+      for (var n = aujourdhui - 1; n >= 1; n--) {
+        var q = ph.questionNumero(n);
+        var li = document.createElement("li");
+        li.innerHTML = '<p class="meta"></p><p class="q"></p><p class="r"></p><p class="meta"></p>';
+        var p = li.querySelectorAll("p");
+        p[0].textContent = "Question n°" + n + " · " + q.categorie;
+        p[1].textContent = q.question;
+        p[2].textContent = "Réponse : " + ph.formater(q.reponse, 6) + (q.unite ? " " + q.unite : "");
+        if (q.verifie === false) {
+          var badge = document.createElement("span");
+          badge.className = "badge-a-verifier";
+          badge.textContent = "à vérifier";
+          p[2].appendChild(badge);
+        }
+        var lien = document.createElement("a");
+        lien.href = q.source.url;
+        lien.target = "_blank";
+        lien.rel = "noopener";
+        lien.textContent = q.source.nom;
+        p[3].textContent = "Source : ";
+        p[3].appendChild(lien);
+        liste.appendChild(li);
+      }
+    })();
+  </script>
+</body>
+</html>
