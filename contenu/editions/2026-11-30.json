@@ -1,0 +1,417 @@
+{
+  "slug": "2026-11-30",
+  "titre": "Semaine du 30 novembre 2026",
+  "publieLe": "2026-11-30",
+  "relu": true,
+  "exemple": true,
+  "edito": "Édition d'exemple : les chiffres servent à montrer le fonctionnement du site et doivent être vérifiés avant toute publication réelle. Au programme : des livrets qui rapportent un peu moins, des crédits variables qui respirent, et un plein qui coûte un peu moins cher.",
+  "actus": [
+    {
+      "id": "livrets-reglementes-fevrier",
+      "titre": "Livret A, LDDS et LEP : une baisse de taux se dessine pour le 1er février",
+      "chapo": "Avec une inflation qui ralentit, la formule de calcul des livrets réglementés pousse leur taux vers le bas lors de la révision de février.",
+      "explication": "Le taux du Livret A et du LDDS est calculé chaque semestre par la Banque de France à partir de l'inflation et des taux interbancaires, puis fixé par arrêté du ministre de l'Économie. Le LEP suit sa propre formule, plus généreuse. Si la tendance actuelle se confirme, le Livret A passerait de 1,5 % à 1,3 % et le LEP de 2,5 % à 2,2 %. Les intérêts étant calculés par quinzaine, l'effet sur une année complète dépend du moment où tu déposes ou retires ton argent.",
+      "categorie": "epargne",
+      "dateEffet": "2027-02-01",
+      "certitude": "a_confirmer",
+      "sources": [
+        {
+          "nom": "Banque de France : épargne réglementée",
+          "url": "https://www.banque-france.fr/"
+        },
+        {
+          "nom": "Service-public.fr : Livret A",
+          "url": "https://www.service-public.fr/particuliers/vosdroits/F2365"
+        }
+      ],
+      "impacts": [
+        {
+          "concerne": {
+            "epargne": [
+              "livretA",
+              "ldds"
+            ]
+          },
+          "libelle": "Intérêts de ton Livret A et de ton LDDS",
+          "calcul": {
+            "type": "pourcentage",
+            "champs": [
+              "livretA",
+              "ldds"
+            ],
+            "taux": -0.2,
+            "multiplicateur": 1
+          }
+        },
+        {
+          "concerne": {
+            "epargne": [
+              "lep"
+            ]
+          },
+          "libelle": "Intérêts de ton LEP",
+          "calcul": {
+            "type": "pourcentage",
+            "champs": [
+              "lep"
+            ],
+            "taux": -0.3,
+            "multiplicateur": 1
+          }
+        }
+      ],
+      "exempleGeneral": "Pour 10 000 € sur un Livret A : environ 20 € d'intérêts en moins sur un an (−20 €/an)."
+    },
+    {
+      "id": "euribor-credit-variable",
+      "titre": "Crédit à taux variable : l'Euribor recule, ta prochaine révision aussi",
+      "chapo": "L'indice de référence de la plupart des crédits immobiliers variables a baissé d'environ 0,25 point sur un an.",
+      "explication": "Les crédits immobiliers à taux variable sont généralement révisés une fois par an selon l'évolution de l'Euribor (souvent 12 mois). La plupart sont « capés » : la variation est plafonnée, à la hausse comme à la baisse. Regarde la date anniversaire et le cap indiqués dans ton offre de prêt. Le calcul ci-dessous suppose une baisse de 0,25 point appliquée en entier.",
+      "categorie": "credit",
+      "dateEffet": null,
+      "certitude": "prevu",
+      "sources": [
+        {
+          "nom": "Banque de France : taux d'intérêt",
+          "url": "https://www.banque-france.fr/"
+        },
+        {
+          "nom": "European Money Markets Institute (Euribor)",
+          "url": "https://www.emmi-benchmarks.eu/"
+        }
+      ],
+      "impacts": [
+        {
+          "concerne": {
+            "credit": [
+              "variable"
+            ]
+          },
+          "libelle": "Ta mensualité à la prochaine révision",
+          "calcul": {
+            "type": "credit",
+            "variationPoints": -0.25
+          }
+        }
+      ],
+      "exempleGeneral": "Pour 150 000 € restant dus sur 17 ans à 3,4 % : la mensualité baisse d'environ 19 €, soit +223 €/an dans ta poche."
+    },
+    {
+      "id": "taux-fixe-renegociation",
+      "titre": "Taux fixe : les taux moyens restent stables, pas de vague de renégociation",
+      "chapo": "Les taux moyens des nouveaux crédits immobiliers bougent peu ce mois-ci. Ton crédit à taux fixe, lui, ne change pas.",
+      "explication": "Ta mensualité à taux fixe ne bouge jamais, quoi qu'il arrive aux marchés. Une renégociation ou un rachat de crédit n'a en général d'intérêt que si l'écart entre ton taux et les taux du moment est important et qu'il te reste de nombreuses années à rembourser, en tenant compte des frais (indemnités de remboursement anticipé, garantie, dossier). Ce n'est pas un conseil : seule une simulation par ta banque ou un courtier fait foi.",
+      "categorie": "credit",
+      "dateEffet": null,
+      "certitude": "officiel",
+      "sources": [
+        {
+          "nom": "Banque de France : statistiques de crédit",
+          "url": "https://www.banque-france.fr/"
+        }
+      ],
+      "impacts": [
+        {
+          "concerne": {
+            "credit": [
+              "fixe"
+            ]
+          },
+          "libelle": "Ton crédit à taux fixe",
+          "calcul": {
+            "type": "info"
+          }
+        }
+      ],
+      "exempleGeneral": "Aucun effet sur les crédits à taux fixe en cours."
+    },
+    {
+      "id": "irl-troisieme-trimestre",
+      "titre": "Loyers : l'indice de référence publié par l'Insee progresse de 1,1 % sur un an",
+      "chapo": "L'IRL du 3e trimestre sert de plafond à la révision annuelle des loyers pour les baux qui le prévoient.",
+      "explication": "Si ton bail contient une clause de révision, le propriétaire peut augmenter le loyer une fois par an, à la date anniversaire, au maximum de la variation de l'indice de référence des loyers (IRL). La révision n'est pas automatique : le bailleur doit la demander. Elle est interdite pour les logements classés F ou G au DPE. Côté propriétaire bailleur, c'est la hausse maximale que tu peux appliquer.",
+      "categorie": "logement",
+      "dateEffet": null,
+      "certitude": "officiel",
+      "sources": [
+        {
+          "nom": "Insee : indice de référence des loyers",
+          "url": "https://www.insee.fr/"
+        },
+        {
+          "nom": "Service-public.fr : révision du loyer",
+          "url": "https://www.service-public.fr/particuliers/vosdroits/F1311"
+        }
+      ],
+      "impacts": [
+        {
+          "concerne": {
+            "logement": [
+              "locataire"
+            ]
+          },
+          "libelle": "Ton loyer, si le bail est révisé (hausse maximale)",
+          "calcul": {
+            "type": "pourcentage",
+            "champs": [
+              "loyer"
+            ],
+            "taux": -1.1,
+            "multiplicateur": 12
+          }
+        },
+        {
+          "concerne": {
+            "bailleur": true
+          },
+          "libelle": "Le loyer que tu perçois (révision maximale)",
+          "calcul": {
+            "type": "pourcentage",
+            "champs": [
+              "loyerPercu"
+            ],
+            "taux": 1.1,
+            "multiplicateur": 12
+          }
+        }
+      ],
+      "exempleGeneral": "Pour un loyer de 750 € par mois : jusqu'à 8 € de plus par mois, soit −99 €/an pour le locataire et +99 €/an pour le propriétaire."
+    },
+    {
+      "id": "electricite-tarif-fevrier",
+      "titre": "Électricité : le tarif réglementé pourrait baisser d'environ 3 % en février",
+      "chapo": "La Commission de régulation de l'énergie doit publier sa proposition de tarif pour le 1er février.",
+      "explication": "Le tarif réglementé de vente d'électricité (TRVE) est révisé chaque année au 1er février sur proposition de la CRE. Les offres de marché indexées sur ce tarif suivent la même évolution. Une baisse hors taxes ne se répercute pas toujours en entier sur la facture : la fiscalité de l'électricité peut évoluer en même temps.",
+      "categorie": "energie",
+      "dateEffet": "2027-02-01",
+      "certitude": "a_confirmer",
+      "sources": [
+        {
+          "nom": "Commission de régulation de l'énergie",
+          "url": "https://www.cre.fr/"
+        },
+        {
+          "nom": "Service-public.fr : tarifs de l'électricité",
+          "url": "https://www.service-public.fr/"
+        }
+      ],
+      "impacts": [
+        {
+          "concerne": {
+            "logement": [
+              "locataire",
+              "proprietaire"
+            ]
+          },
+          "libelle": "Ta facture d'électricité",
+          "calcul": {
+            "type": "pourcentage",
+            "champs": [
+              "factureElec"
+            ],
+            "taux": 3,
+            "multiplicateur": 1
+          }
+        }
+      ],
+      "exempleGeneral": "Pour une facture de 1 300 € par an : environ 39 € de moins à payer (+39 €/an)."
+    },
+    {
+      "id": "carburants-baisse-novembre",
+      "titre": "Carburants : le gazole a perdu 5 centimes en un mois",
+      "chapo": "Le prix moyen à la pompe recule, porté par un baril plus calme. L'essence suit la même pente, un peu moins vite.",
+      "explication": "Le prix moyen constaté dans les stations est publié chaque semaine par le ministère de la Transition écologique. Il varie fortement d'une station à l'autre : les comparateurs officiels permettent de trouver le moins cher près de chez toi. Le calcul ci-dessous suppose que la baisse dure toute l'année, ce qui est rarement le cas.",
+      "categorie": "transport",
+      "dateEffet": null,
+      "certitude": "officiel",
+      "sources": [
+        {
+          "nom": "Prix des carburants (site officiel)",
+          "url": "https://www.prix-carburants.gouv.fr/"
+        }
+      ],
+      "impacts": [
+        {
+          "concerne": {
+            "voiture": [
+              "thermique"
+            ]
+          },
+          "libelle": "Ton budget carburant",
+          "calcul": {
+            "type": "carburant",
+            "variationCentimesLitre": -5
+          }
+        }
+      ],
+      "exempleGeneral": "Pour 12 000 km par an à 6,5 L/100 : environ 39 € d'économie sur un an (+39 €/an)."
+    },
+    {
+      "id": "pensions-janvier",
+      "titre": "Retraites de base : revalorisation prévue au 1er janvier",
+      "chapo": "Les pensions de base sont indexées sur l'inflation. La hausse prévue tourne autour de 0,9 %.",
+      "explication": "Les pensions des régimes de base (Assurance retraite, fonction publique…) sont revalorisées chaque 1er janvier selon l'inflation hors tabac. Le montant exact est confirmé par la loi de financement de la Sécurité sociale. Les retraites complémentaires (Agirc-Arrco) suivent leur propre calendrier, en novembre.",
+      "categorie": "retraite",
+      "dateEffet": "2027-01-01",
+      "certitude": "prevu",
+      "sources": [
+        {
+          "nom": "L'Assurance retraite",
+          "url": "https://www.lassuranceretraite.fr/"
+        },
+        {
+          "nom": "Légifrance : loi de financement de la Sécurité sociale",
+          "url": "https://www.legifrance.gouv.fr/"
+        }
+      ],
+      "impacts": [
+        {
+          "concerne": {
+            "statut": [
+              "retraite"
+            ]
+          },
+          "libelle": "Ta pension de base",
+          "calcul": {
+            "type": "pourcentage",
+            "champs": [
+              "pension"
+            ],
+            "taux": 0.9,
+            "multiplicateur": 12
+          }
+        }
+      ],
+      "exempleGeneral": "Pour une pension de 1 500 € par mois : environ +162 €/an."
+    },
+    {
+      "id": "fonds-euros-rendements",
+      "titre": "Assurance vie : premières annonces de rendement des fonds euros",
+      "chapo": "Les premiers assureurs dévoilent un rendement moyen proche de 2,6 %, légèrement au-dessus de l'an dernier.",
+      "explication": "Les rendements des fonds euros sont annoncés entre décembre et février pour l'année écoulée. Ils sont crédités nets de frais de gestion, mais avant prélèvements sociaux. Le calcul ci-dessous compare avec l'an dernier (+0,1 point) sur la part de ton contrat placée en fonds euros.",
+      "categorie": "epargne",
+      "dateEffet": null,
+      "certitude": "prevu",
+      "sources": [
+        {
+          "nom": "France Assureurs",
+          "url": "https://www.franceassureurs.fr/"
+        }
+      ],
+      "impacts": [
+        {
+          "concerne": {
+            "epargne": [
+              "assuranceVie"
+            ]
+          },
+          "libelle": "Intérêts de ton fonds euros, par rapport à l'an dernier",
+          "calcul": {
+            "type": "pourcentage",
+            "champs": [
+              "assuranceVie"
+            ],
+            "taux": 0.1,
+            "multiplicateur": 1
+          }
+        }
+      ],
+      "exempleGeneral": "Pour 25 000 € en fonds euros : environ 25 € de plus que l'an dernier (+25 €/an)."
+    },
+    {
+      "id": "garde-enfants-credit-impot",
+      "titre": "Garde d'enfants : le plafond du crédit d'impôt relevé de 100 €",
+      "chapo": "Les frais de garde des moins de 6 ans ouvrent droit à un crédit d'impôt de 50 %, désormais calculé sur un plafond un peu plus haut.",
+      "explication": "Les frais de crèche, d'assistante maternelle agréée ou de garderie pour les enfants de moins de 6 ans donnent droit à un crédit d'impôt égal à 50 % des dépenses, dans la limite d'un plafond par enfant. Relever ce plafond de 100 € augmente l'avantage maximal de 50 € par enfant, pour les familles qui atteignent déjà le plafond.",
+      "categorie": "famille",
+      "dateEffet": "2027-01-01",
+      "certitude": "a_confirmer",
+      "sources": [
+        {
+          "nom": "impots.gouv.fr : frais de garde",
+          "url": "https://www.impots.gouv.fr/"
+        },
+        {
+          "nom": "BOFiP-Impôts",
+          "url": "https://bofip.impots.gouv.fr/"
+        }
+      ],
+      "impacts": [
+        {
+          "concerne": {
+            "enfantsMin": 1
+          },
+          "libelle": "Ton crédit d'impôt (maximum, si enfants de moins de 6 ans gardés)",
+          "calcul": {
+            "type": "fixe",
+            "montant": 50,
+            "parEnfant": true
+          }
+        }
+      ],
+      "exempleGeneral": "Jusqu'à +50 € par enfant de moins de 6 ans gardé."
+    },
+    {
+      "id": "micro-entrepreneurs-tva",
+      "titre": "Micro-entrepreneurs : le seuil de franchise de TVA ne bouge pas en 2027",
+      "chapo": "Tu restes dispensé·e de facturer la TVA tant que ton chiffre d'affaires ne dépasse pas le seuil de ton activité.",
+      "explication": "La franchise en base de TVA permet de ne pas facturer ni déclarer la TVA. Les seuils dépendent de l'activité (vente ou services). Au-delà, la TVA s'applique dès le premier euro du mois de dépassement. Les seuils exacts sont sur le site de l'Urssaf et sur impots.gouv.fr.",
+      "categorie": "travail",
+      "dateEffet": "2027-01-01",
+      "certitude": "officiel",
+      "sources": [
+        {
+          "nom": "Urssaf : auto-entrepreneur",
+          "url": "https://www.autoentrepreneur.urssaf.fr/"
+        },
+        {
+          "nom": "impots.gouv.fr : franchise en base de TVA",
+          "url": "https://www.impots.gouv.fr/"
+        }
+      ],
+      "impacts": [
+        {
+          "concerne": {
+            "statut": [
+              "independant"
+            ]
+          },
+          "libelle": "Ta TVA",
+          "calcul": {
+            "type": "info"
+          }
+        }
+      ],
+      "exempleGeneral": "Aucun changement : à savoir pour planifier ton année."
+    },
+    {
+      "id": "bareme-impot-revalorise",
+      "titre": "Impôt sur le revenu : le barème suit l'inflation",
+      "chapo": "Les tranches du barème sont relevées d'environ 1 %. À revenu égal, ton impôt baisse légèrement ou reste stable.",
+      "explication": "Chaque année, la loi de finances revalorise les tranches du barème de l'impôt sur le revenu, en général au rythme de l'inflation. Si tes revenus augmentent moins vite que l'inflation, tu paies un peu moins ; s'ils augmentent autant, ton impôt reste à peu près le même. Le taux du prélèvement à la source est mis à jour en septembre, après ta déclaration.",
+      "categorie": "impots",
+      "dateEffet": "2027-01-01",
+      "certitude": "prevu",
+      "sources": [
+        {
+          "nom": "Légifrance : loi de finances",
+          "url": "https://www.legifrance.gouv.fr/"
+        },
+        {
+          "nom": "impots.gouv.fr",
+          "url": "https://www.impots.gouv.fr/"
+        }
+      ],
+      "impacts": [
+        {
+          "concerne": {},
+          "libelle": "Ton impôt sur le revenu",
+          "calcul": {
+            "type": "info"
+          }
+        }
+      ],
+      "exempleGeneral": "À revenu égal, quelques euros de moins sur l'année pour la plupart des foyers imposables."
+    }
+  ]
+}
