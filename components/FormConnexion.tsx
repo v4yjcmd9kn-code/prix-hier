@@ -19,7 +19,7 @@ export default function FormConnexion({ url, cle, suite }: { url: string; cle: s
 
   if (etat === "envoye")
     return (
-      <div className="apparait rounded-2xl bg-gain-fond text-gain p-5">
+      <div className="apparait rounded-2xl bg-hausse-fond text-hausse p-5">
         <p className="font-semibold">📬 Regarde ta boîte mail.</p>
         <p className="mt-1">Un lien de connexion vient d&apos;être envoyé à {email}. Ouvre-le depuis cet appareil.</p>
       </div>
@@ -35,14 +35,14 @@ export default function FormConnexion({ url, cle, suite }: { url: string; cle: s
         autoComplete="email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        className="w-full rounded-2xl border-2 border-filet bg-carte px-4 py-3 outline-none focus:border-encre"
+        className="w-full rounded-2xl border-2 border-ligne bg-panneau px-4 py-3 outline-none focus:border-texte"
         placeholder="ton@email.fr"
       />
-      <button type="submit" disabled={etat === "envoi"} className="w-full rounded-full bg-encre text-papier px-6 py-3.5 font-semibold disabled:opacity-60">
+      <button type="submit" disabled={etat === "envoi"} className="w-full rounded-full bg-accent text-fond px-6 py-3.5 font-semibold disabled:opacity-60">
         {etat === "envoi" ? "Envoi…" : "Recevoir mon lien de connexion"}
       </button>
-      {etat === "erreur" && <p className="text-sm text-perte" role="alert">L&apos;envoi a échoué. Vérifie l&apos;adresse et réessaie dans une minute.</p>}
-      <p className="text-sm text-encre-2">Pas de mot de passe : on t&apos;envoie un lien magique, valable une heure.</p>
+      {etat === "erreur" && <p className="text-sm text-baisse" role="alert">L&apos;envoi a échoué. Vérifie l&apos;adresse et réessaie dans une minute.</p>}
+      <p className="text-sm text-attenue">Pas de mot de passe : on t&apos;envoie un lien magique, valable une heure.</p>
     </form>
   );
 }

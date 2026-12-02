@@ -11,7 +11,7 @@ export default function BoutonEffacer() {
         effacerProfil();
         setFait(true);
       }}
-      className="rounded-full px-5 py-2.5 font-semibold text-perte hover:bg-perte-fond"
+      className="rounded-full px-5 py-2.5 font-semibold text-baisse hover:bg-baisse-fond"
     >
       {fait ? "Profil effacé de cet appareil" : "Effacer mon profil de cet appareil"}
     </button>

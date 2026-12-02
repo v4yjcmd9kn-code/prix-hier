@@ -14,9 +14,9 @@ export const CATEGORIES_META: Record<Categorie, { label: string; emoji: string }
 };
 
 export const CERTITUDES_META: Record<Certitude, { label: string; classe: string }> = {
-  officiel: { label: "Officiel", classe: "bg-gain-fond text-gain" },
-  prevu: { label: "Prévu", classe: "bg-papier-2 text-encre" },
-  a_confirmer: { label: "À confirmer", classe: "bg-surligneur/40 text-encre" },
+  officiel: { label: "Officiel", classe: "bg-hausse-fond text-hausse" },
+  prevu: { label: "Prévu", classe: "bg-violet/15 text-violet" },
+  a_confirmer: { label: "À confirmer", classe: "bg-accent-fond text-accent" },
 };
 
 export function dateFr(iso: string | null): string | null {

@@ -7,8 +7,8 @@ export default async function PageDesinscrit({ searchParams }: PageProps<"/desin
   const { erreur } = await searchParams;
   return (
     <div className="mx-auto max-w-md px-4 py-24 text-center space-y-4">
-      <h1 className="font-titre text-4xl font-semibold">{erreur ? "Lien invalide" : "C'est fait."}</h1>
-      <p className="text-encre-2">{erreur ? "Ce lien de désinscription n'est pas valide. Utilise celui de ta dernière lettre." : "Tu ne recevras plus la lettre. Tu peux te réinscrire à tout moment."}</p>
+      <h1 className="font-display text-4xl font-semibold">{erreur ? "Lien invalide" : "C'est fait."}</h1>
+      <p className="text-attenue">{erreur ? "Ce lien de désinscription n'est pas valide. Utilise celui de ta dernière lettre." : "Tu ne recevras plus la lettre. Tu peux te réinscrire à tout moment."}</p>
       <Link href="/" className="inline-block underline underline-offset-4">Retour à l&apos;accueil</Link>
     </div>
   );

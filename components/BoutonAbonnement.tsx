@@ -33,7 +33,7 @@ export default function BoutonAbonnement({ formule, children, className = "" }: 
       <button type="button" onClick={go} disabled={charge} className={`w-full rounded-full px-6 py-3.5 font-semibold disabled:opacity-60 ${className}`}>
         {charge ? "Un instant…" : children}
       </button>
-      {erreur && <p className="text-sm text-perte" role="alert">{erreur}</p>}
+      {erreur && <p className="text-sm text-baisse" role="alert">{erreur}</p>}
     </div>
   );
 }

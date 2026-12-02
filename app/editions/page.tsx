@@ -13,17 +13,17 @@ export default function PageEditions() {
   const editions = toutesLesEditions();
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:py-14">
-      <h1 className="font-titre text-4xl sm:text-5xl font-semibold">Toutes les éditions</h1>
-      <p className="mt-2 text-encre-2 text-lg">L&apos;édition générale est en accès libre. Pour la version calculée selon ta situation, va dans <Link href="/ma-semaine" className="underline underline-offset-4">Ma semaine</Link>.</p>
+      <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight">Toutes les éditions</h1>
+      <p className="mt-2 text-attenue text-lg">L&apos;édition générale est en accès libre. Pour la version calculée selon ta situation, va dans <Link href="/ma-semaine" className="underline underline-offset-4">Ma semaine</Link>.</p>
       <ul className="mt-10 space-y-4">
         {editions.map((e) => {
           const cats = [...new Set(e.actus.map((a) => a.categorie))];
           return (
             <li key={e.slug}>
-              <Link href={`/editions/${e.slug}`} className="block rounded-3xl border border-filet bg-carte p-6 hover:-translate-y-0.5 hover:shadow-lg transition">
-                <p className="text-sm text-encre-2">Publiée le {dateFr(e.publieLe)} {e.exemple && "· exemple"}</p>
-                <h2 className="font-titre text-2xl sm:text-3xl font-semibold mt-1">{e.titre}</h2>
-                <p className="mt-2 text-encre-2">{e.actus.length} actus · {cats.map((c) => CATEGORIES_META[c].emoji).join(" ")}</p>
+              <Link href={`/editions/${e.slug}`} className="block rounded-[28px] border border-ligne bg-panneau p-6 hover:-translate-y-0.5 hover:shadow-lg transition">
+                <p className="text-sm text-attenue">Publiée le {dateFr(e.publieLe)} {e.exemple && "· exemple"}</p>
+                <h2 className="font-display text-2xl sm:text-3xl font-semibold mt-1">{e.titre}</h2>
+                <p className="mt-2 text-attenue">{e.actus.length} actus · {cats.map((c) => CATEGORIES_META[c].emoji).join(" ")}</p>
               </Link>
             </li>
           );

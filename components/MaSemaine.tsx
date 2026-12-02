@@ -1,46 +1,49 @@
 "use client";
 import Link from "next/link";
+import { LayoutGroup, motion } from "motion/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import CarteActu from "./CarteActu";
+import CarteActu, { totalActu } from "./CarteActu";
+import Cascade from "./Cascade";
 import CompteurEuros from "./CompteurEuros";
 import Curseur from "./Curseur";
-import { calculer, eurosSigne, totalImpacts } from "@/lib/impact";
+import { CATEGORIES_META } from "@/lib/categories";
+import { eurosSigne } from "@/lib/impact";
 import { CHAMPS_META, profilComplet, valeur } from "@/lib/profil";
 import { ecrireProfil, lireProfil } from "@/lib/stockage";
 import type { ActuPerso, Champ, Profil, ReponseMaSemaine } from "@/lib/types";
 
-function totalLocal(a: ActuPerso, p: Profil): number | null {
-  if (!a.calculs) return a.total ?? null;
-  return totalImpacts(a.calculs.map((i) => calculer(p, i)));
-}
+type Filtre = "tout" | "gains" | "pertes" | "info";
+const FILTRES: { v: Filtre; l: string }[] = [
+  { v: "tout", l: "Tout" },
+  { v: "gains", l: "Gains" },
+  { v: "pertes", l: "Pertes" },
+  { v: "info", l: "À savoir" },
+];
 
 export default function MaSemaine() {
   const [profil, setProfil] = useState<Profil | null>(null);
   const [pret, setPret] = useState(false);
   const [rep, setRep] = useState<ReponseMaSemaine | null>(null);
   const [slug, setSlug] = useState<string | undefined>();
+  const [filtre, setFiltre] = useState<Filtre>("tout");
+  const [ouverte, setOuverte] = useState<string | null>(null);
+  const [survol, setSurvol] = useState<string | null>(null);
   const [voirAutres, setVoirAutres] = useState(false);
   const [bienvenue, setBienvenue] = useState(false);
   const [copie, setCopie] = useState(false);
   const [reglages, setReglages] = useState(false);
 
   useEffect(() => {
-    let p = lireProfil();
+    const p = lireProfil();
     setBienvenue(new URLSearchParams(window.location.search).has("bienvenue"));
     if (p) {
       setProfil(p);
       setPret(true);
       return;
     }
-    // Pas de profil dans ce navigateur : peut-être sur le compte (connexion depuis un autre appareil).
     fetch("/api/profil")
       .then((r) => r.json())
-      .then((d: { profil: Profil | null }) => {
-        if (d.profil) {
-          p = d.profil;
-          setProfil(p);
-        }
-      })
+      .then((d: { profil: Profil | null }) => d.profil && setProfil(d.profil))
       .catch(() => {})
       .finally(() => setPret(true));
   }, []);
@@ -49,12 +52,14 @@ export default function MaSemaine() {
     (p: Profil, s?: string) =>
       fetch("/api/ma-semaine", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ profil: p, slug: s }) })
         .then((r) => r.json())
-        .then((d: ReponseMaSemaine) => setRep(d))
+        .then((d: ReponseMaSemaine) => {
+          setRep(d);
+          setOuverte((o) => o ?? d.actus.find((a) => a.concerne && !a.verrouille)?.id ?? null);
+        })
         .catch(() => {}),
     [],
   );
 
-  // Recharge quand l'édition change ; pour les montants, petit délai (les cartes se recalculent déjà en direct).
   useEffect(() => {
     if (!profil) return;
     const t = setTimeout(() => charger(profil, slug), rep ? 350 : 0);
@@ -71,23 +76,27 @@ export default function MaSemaine() {
     });
   }
 
-  const { concernees, autres, total, gains, pertes } = useMemo(() => {
-    if (!rep || !profil) return { concernees: [], autres: [], total: 0, gains: 0, pertes: 0 };
+  const vue = useMemo(() => {
+    if (!rep || !profil) return null;
     const concernees = rep.actus.filter((a) => a.concerne);
     const autres = rep.actus.filter((a) => !a.concerne);
-    let gains = 0;
-    let pertes = 0;
-    for (const a of concernees) {
-      if (a.verrouille || !a.calculs) continue;
-      for (const i of a.calculs) {
-        const m = calculer(profil, i).montant ?? 0;
-        if (m > 0) gains += m;
-        else pertes += m;
-      }
-    }
-    const total = rep.premium ? concernees.reduce((s, a) => s + (totalLocal(a, profil) ?? 0), 0) : rep.total;
-    return { concernees, autres, total, gains, pertes };
-  }, [rep, profil]);
+    const montants = new Map<string, number | null | undefined>(concernees.map((a) => [a.id, totalActu(a, profil)]));
+    const chiffrees = concernees.filter((a) => !a.verrouille && (montants.get(a.id) ?? 0) !== 0);
+    const gains = chiffrees.reduce((s, a) => s + Math.max(0, montants.get(a.id) ?? 0), 0);
+    const pertes = chiffrees.reduce((s, a) => s + Math.min(0, montants.get(a.id) ?? 0), 0);
+    const total = rep.premium ? gains + pertes : rep.total;
+    const garder = (a: ActuPerso) => {
+      const m = montants.get(a.id);
+      if (filtre === "gains") return !a.verrouille && (m ?? 0) > 0;
+      if (filtre === "pertes") return !a.verrouille && (m ?? 0) < 0;
+      if (filtre === "info") return !a.verrouille && !m;
+      return true;
+    };
+    const cascade = rep.premium
+      ? chiffrees.map((a) => ({ id: a.id, libelle: a.titre, emoji: CATEGORIES_META[a.categorie].emoji, montant: montants.get(a.id) ?? 0 }))
+      : [];
+    return { concernees: concernees.filter(garder), autres, gains, pertes, total, cascade };
+  }, [rep, profil, filtre]);
 
   async function basculerDemo(actif: boolean) {
     await fetch("/api/demo", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ actif }) });
@@ -95,7 +104,8 @@ export default function MaSemaine() {
   }
 
   async function partager() {
-    const texte = `Cette semaine, l'actu éco ${total >= 0 ? "me rapporte" : "me coûte"} ${eurosSigne(Math.abs(total))} sur un an. Et toi ?`;
+    if (!vue) return;
+    const texte = `Cette semaine, l'actu éco ${vue.total >= 0 ? "me rapporte" : "me coûte"} ${eurosSigne(Math.abs(vue.total))} sur un an. Et toi ?`;
     const url = window.location.origin;
     try {
       if (navigator.share) await navigator.share({ title: "Mon Argent Cette Semaine", text: texte, url });
@@ -110,136 +120,133 @@ export default function MaSemaine() {
   if (pret && (!profil || !profilComplet(profil))) {
     return (
       <div className="mx-auto max-w-xl px-4 py-24 text-center space-y-5">
-        <p className="text-5xl" aria-hidden>🧭</p>
-        <h1 className="font-titre text-4xl font-semibold">D&apos;abord, ton profil</h1>
-        <p className="text-encre-2 text-lg">8 questions, 30 secondes, aucun montant obligatoire. Ensuite on te montre ce que l&apos;actu de la semaine change pour toi.</p>
-        <Link href="/profil" className="inline-block rounded-full bg-encre text-papier px-7 py-3.5 font-semibold text-lg">Construire mon profil →</Link>
+        <p className="mx-auto grid place-items-center size-16 rounded-3xl bg-accent-fond text-3xl">📊</p>
+        <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight">Ton P&amp;L t&apos;attend</h1>
+        <p className="text-attenue text-lg">8 questions, 30 secondes, aucun montant obligatoire. Ensuite, on calcule ce que l&apos;actu de la semaine change pour toi.</p>
+        <Link href="/profil" className="inline-block rounded-full bg-accent text-fond px-7 py-3.5 font-bold text-lg">Construire mon profil</Link>
       </div>
     );
   }
 
-  if (!rep || !profil) {
+  if (!rep || !profil || !vue) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-16 space-y-4" aria-busy="true">
-        <div className="h-48 rounded-3xl bg-papier-2 animate-pulse" />
-        {[0, 1, 2].map((i) => <div key={i} className="h-36 rounded-2xl bg-papier-2 animate-pulse" />)}
+      <div className="mx-auto max-w-3xl px-4 py-10 space-y-4" aria-busy="true">
+        <div className="h-72 rounded-[28px] bg-panneau animate-pulse" />
+        {[0, 1, 2, 3].map((i) => <div key={i} className="h-16 rounded-3xl bg-panneau animate-pulse" />)}
       </div>
     );
   }
 
   const champsUtiles = (Object.keys(CHAMPS_META) as Champ[]).filter((c) => CHAMPS_META[c].pertinent(profil));
-  const echelle = Math.max(1, gains, -pertes);
+  const hausse = vue.total >= 0;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:py-12">
+    <div className="mx-auto max-w-3xl px-4 py-6 sm:py-10">
       {bienvenue && (
-        <div className="apparait mb-6 rounded-2xl bg-gain-fond text-gain px-5 py-4 font-semibold">🎉 Bienvenue parmi les abonnés ! Toute ton édition est débloquée.</div>
+        <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="mb-4 rounded-2xl bg-hausse-fond text-hausse px-5 py-4 font-semibold">
+          🎉 Bienvenue ! Toute ton édition est débloquée.
+        </motion.div>
       )}
 
       {rep.modeDemo && (
-        <div className="mb-6 rounded-2xl border-2 border-dashed border-encre-2/40 px-5 py-4 text-sm flex flex-wrap items-center gap-3">
-          <span>
-            <strong>Mode démonstration.</strong> Le paiement n&apos;est pas encore branché : tu peux simuler un abonnement pour voir le site complet.
-          </span>
-          <button type="button" onClick={() => basculerDemo(!rep.premium)} className="rounded-full bg-encre text-papier px-4 py-2 font-semibold">
+        <div className="mb-4 rounded-2xl border border-dashed border-ligne-forte px-4 py-3 text-sm flex flex-wrap items-center justify-between gap-3">
+          <span className="text-attenue"><strong className="text-texte">Mode démo</strong> · le paiement n&apos;est pas encore branché.</span>
+          <button type="button" onClick={() => basculerDemo(!rep.premium)} className="rounded-full bg-panneau-3 px-4 py-1.5 font-bold text-xs hover:bg-ligne-forte">
             {rep.premium ? "Revenir en gratuit" : "Simuler l'abonnement"}
           </button>
         </div>
       )}
 
-      {/* ---- Le bilan ---- */}
-      <section className="relative overflow-hidden rounded-3xl bg-nuit text-white p-6 sm:p-10">
-        <div aria-hidden className="absolute -right-20 -bottom-24 size-72 rounded-full bg-surligneur/15 blur-3xl" />
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/60">Ton édition</p>
+      {/* ---- P&L ---- */}
+      <section className="rounded-[28px] bg-panneau border border-ligne p-5 sm:p-8 overflow-hidden relative">
+        <div aria-hidden className={`absolute -top-24 -right-16 size-72 rounded-full blur-3xl opacity-25 ${hausse ? "bg-hausse" : "bg-baisse"}`} />
+        <div className="relative flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-attenue font-semibold">Ton P&amp;L de la semaine</p>
           {rep.editionsDisponibles.length > 1 ? (
-            <select
-              value={rep.edition.slug}
-              onChange={(e) => setSlug(e.target.value)}
-              className="rounded-full bg-white/10 px-3 py-1.5 text-sm text-white border border-white/20"
-              aria-label="Choisir une édition"
-            >
-              {rep.editionsDisponibles.map((e) => <option key={e.slug} value={e.slug} className="text-black">{e.titre}</option>)}
+            <select value={rep.edition.slug} onChange={(e) => setSlug(e.target.value)} className="rounded-full bg-panneau-2 border border-ligne px-3 py-1.5 text-xs font-semibold" aria-label="Choisir une édition">
+              {rep.editionsDisponibles.map((e) => <option key={e.slug} value={e.slug}>{e.titre}</option>)}
             </select>
           ) : (
-            <span className="text-sm text-white/70">{rep.edition.titre}</span>
+            <span className="rounded-full bg-panneau-2 px-3 py-1.5 text-xs font-semibold text-attenue">{rep.edition.titre}</span>
           )}
         </div>
-        <h1 className="mt-5 font-titre text-2xl sm:text-3xl text-white/90">Cette semaine, l&apos;actu {total >= 0 ? "te rapporte" : "te coûte"}</h1>
-        <p className="font-titre text-6xl sm:text-8xl font-semibold tracking-tight mt-2">
-          <CompteurEuros valeur={total} />
+        <p className={`relative mt-3 font-display font-semibold tracking-tight text-5xl sm:text-7xl ${hausse ? "text-hausse" : "text-baisse"}`}>
+          <CompteurEuros valeur={vue.total} />
         </p>
-        <p className="mt-3 text-white/70">
-          sur un an, d&apos;après <span className="font-semibold text-white chiffres">{rep.nbConcernees}</span> actu{rep.nbConcernees > 1 ? "s" : ""} qui te concerne{rep.nbConcernees > 1 ? "nt" : ""} sur {rep.actus.length}.
+        <p className="relative mt-2 text-attenue">
+          sur un an · <span className="text-texte font-semibold chiffres">{rep.nbConcernees}</span> actu{rep.nbConcernees > 1 ? "s" : ""} te concerne{rep.nbConcernees > 1 ? "nt" : ""} sur {rep.actus.length}
         </p>
 
-        {rep.premium && (gains > 0 || pertes < 0) && (
-          <div className="mt-6 space-y-2 max-w-md text-sm">
-            <div className="flex items-center gap-3">
-              <span className="w-16 text-white/60">Gains</span>
-              <div className="flex-1 h-2.5 rounded-full bg-white/10 overflow-hidden"><div className="h-full rounded-full bg-[#4ad39a] transition-[width] duration-700" style={{ width: `${(gains / echelle) * 100}%` }} /></div>
-              <span className="chiffres w-24 text-right">{eurosSigne(gains)}</span>
+        {rep.premium && vue.cascade.length > 0 ? (
+          <div className="relative mt-8">
+            <Cascade marches={vue.cascade} actif={survol} onActif={(id) => { setSurvol(id); if (id) setOuverte(id); }} />
+            <div className="mt-5 grid grid-cols-2 gap-2.5 text-sm">
+              <div className="rounded-2xl bg-panneau-2 px-4 py-3"><p className="text-attenue text-xs">Gains</p><p className="chiffres font-bold text-hausse">{eurosSigne(vue.gains)}</p></div>
+              <div className="rounded-2xl bg-panneau-2 px-4 py-3"><p className="text-attenue text-xs">Pertes</p><p className="chiffres font-bold text-baisse">{eurosSigne(vue.pertes)}</p></div>
             </div>
-            <div className="flex items-center gap-3">
-              <span className="w-16 text-white/60">Pertes</span>
-              <div className="flex-1 h-2.5 rounded-full bg-white/10 overflow-hidden"><div className="h-full rounded-full bg-[#ff8a70] transition-[width] duration-700" style={{ width: `${(-pertes / echelle) * 100}%` }} /></div>
-              <span className="chiffres w-24 text-right">{eurosSigne(pertes)}</span>
-            </div>
+          </div>
+        ) : (
+          <div className="relative mt-6 rounded-2xl liseret bg-accent-fond/50 p-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm max-w-md">Débloque le détail de tes {rep.nbConcernees} actus, le graphique de ton P&amp;L et la lettre personnalisée.</p>
+            <Link href="/tarifs" className="rounded-full bg-accent text-fond px-5 py-2.5 text-sm font-bold">4,90 €/mois</Link>
           </div>
         )}
 
-        <div className="mt-7 flex flex-wrap gap-2.5">
-          <button type="button" onClick={partager} className="rounded-full bg-surligneur text-[#17140f] px-5 py-2.5 font-semibold">
-            {copie ? "Copié !" : "Partager mon chiffre"}
-          </button>
-          <button type="button" onClick={() => setReglages((r) => !r)} aria-expanded={reglages} className="rounded-full border border-white/25 px-5 py-2.5 font-semibold hover:bg-white/10">
-            Mes montants
-          </button>
-          <Link href="/profil" className="rounded-full border border-white/25 px-5 py-2.5 font-semibold hover:bg-white/10">Modifier mon profil</Link>
+        <div className="relative mt-6 flex flex-wrap gap-2">
+          <button type="button" onClick={partager} className="rounded-full bg-texte text-fond px-4 py-2 text-sm font-bold">{copie ? "Copié !" : "Partager"}</button>
+          <button type="button" onClick={() => setReglages((r) => !r)} aria-expanded={reglages} className="rounded-full bg-panneau-2 border border-ligne px-4 py-2 text-sm font-bold hover:bg-panneau-3">Mes montants</button>
+          <Link href="/profil" className="rounded-full bg-panneau-2 border border-ligne px-4 py-2 text-sm font-bold hover:bg-panneau-3">Mon profil</Link>
         </div>
-        {rep.edition.exemple && <p className="mt-5 text-xs text-white/50">Édition d&apos;exemple : chiffres illustratifs, à ne pas utiliser pour une décision.</p>}
+        {rep.edition.exemple && <p className="relative mt-4 text-xs text-discret">Édition d&apos;exemple : chiffres illustratifs.</p>}
       </section>
 
       {reglages && (
-        <section className="apparait mt-4 rounded-3xl border border-filet bg-carte p-6 grid gap-4 sm:grid-cols-2">
+        <motion.section initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} className="mt-3 rounded-[28px] bg-panneau border border-ligne p-5 sm:p-6 grid gap-4 sm:grid-cols-2">
           {champsUtiles.map((c) => <Curseur key={c} champ={c} valeur={valeur(profil, c)} onChange={(v) => majMontant(c, v)} />)}
-        </section>
+        </motion.section>
       )}
 
-      {!rep.premium && rep.nbConcernees > 1 && (
-        <section className="mt-6 rounded-3xl border-2 border-encre bg-surligneur/25 p-6 sm:flex sm:items-center sm:justify-between gap-6">
-          <div>
-            <p className="font-titre text-2xl font-semibold">Débloque le détail de tes {rep.nbConcernees} actus</p>
-            <p className="text-encre-2 mt-1">Chaque montant, chaque calcul ajustable, la lettre personnalisée du lundi et tes archives. 4,90 €/mois, sans engagement.</p>
-          </div>
-          <Link href="/tarifs" className="mt-4 sm:mt-0 inline-block shrink-0 rounded-full bg-encre text-papier px-6 py-3 font-semibold">Voir l&apos;abonnement</Link>
-        </section>
-      )}
-
-      {/* ---- Les actus ---- */}
-      <section className="mt-10 space-y-2">
-        <p className="font-titre italic text-encre-2 text-lg">{rep.edition.edito}</p>
+      {/* ---- Relevé des actus ---- */}
+      <section className="mt-6 rounded-[28px] bg-panneau border border-ligne p-2 sm:p-3">
+        <div className="flex items-center justify-between gap-3 px-3 pt-3 pb-2">
+          <h2 className="font-bold text-lg">Tes actus</h2>
+          <LayoutGroup id="filtres-semaine">
+            <div className="flex rounded-full bg-panneau-2 p-1 text-xs font-bold">
+              {FILTRES.map((f) => (
+                <button key={f.v} type="button" onClick={() => setFiltre(f.v)} aria-pressed={filtre === f.v} className={`relative rounded-full px-2.5 sm:px-3 py-1.5 transition-colors ${filtre === f.v ? "text-fond" : "text-attenue hover:text-texte"}`}>
+                  {filtre === f.v && <motion.span layoutId="filtre" className="absolute inset-0 rounded-full bg-texte" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
+                  <span className="relative">{f.l}</span>
+                </button>
+              ))}
+            </div>
+          </LayoutGroup>
+        </div>
+        <motion.div layout className="space-y-1">
+          {vue.concernees.map((a) => (
+            <motion.div layout="position" key={a.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+              <CarteActu actu={a} profil={profil} onMontant={majMontant} ouverte={ouverte === a.id} surligne={survol === a.id} onBasculer={() => setOuverte((o) => (o === a.id ? null : a.id))} />
+            </motion.div>
+          ))}
+          {vue.concernees.length === 0 && <p className="px-4 py-8 text-center text-attenue">Rien dans cette catégorie cette semaine.</p>}
+        </motion.div>
       </section>
-      <section className="mt-6 space-y-4" aria-label="Actus qui te concernent">
-        {concernees.map((a, i) => (
-          <div key={a.id} className="apparait" style={{ animationDelay: `${Math.min(i, 6) * 60}ms` }}>
-            <CarteActu actu={a} profil={profil} onMontant={majMontant} ouverteParDefaut={i === 0} />
-          </div>
-        ))}
-      </section>
 
-      {autres.length > 0 && (
-        <section className="mt-10">
-          <button type="button" onClick={() => setVoirAutres((v) => !v)} aria-expanded={voirAutres} className="w-full rounded-2xl border border-dashed border-filet px-5 py-4 text-left font-semibold hover:bg-papier-2">
-            {voirAutres ? "Masquer" : "Voir"} les {autres.length} autres actus de la semaine (elles ne te concernent pas)
+      {vue.autres.length > 0 && (
+        <section className="mt-3">
+          <button type="button" onClick={() => setVoirAutres((v) => !v)} aria-expanded={voirAutres} className="w-full rounded-3xl border border-dashed border-ligne-forte px-5 py-4 text-left text-sm font-semibold text-attenue hover:text-texte">
+            {voirAutres ? "Masquer" : "Voir"} les {vue.autres.length} actus qui ne te concernent pas
           </button>
           {voirAutres && (
-            <div className="mt-4 space-y-4">
-              {autres.map((a) => <CarteActu key={a.id} actu={a} profil={profil} onMontant={majMontant} />)}
+            <div className="mt-2 rounded-[28px] bg-panneau border border-ligne p-2 sm:p-3 space-y-1">
+              {vue.autres.map((a) => (
+                <CarteActu key={a.id} actu={a} profil={profil} onMontant={majMontant} ouverte={ouverte === a.id} onBasculer={() => setOuverte((o) => (o === a.id ? null : a.id))} />
+              ))}
             </div>
           )}
         </section>
       )}
+
+      <p className="mt-6 px-2 text-sm text-attenue italic leading-relaxed">{rep.edition.edito}</p>
     </div>
   );
 }

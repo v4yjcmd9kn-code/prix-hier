@@ -1,5 +1,6 @@
-import "@fontsource-variable/fraunces";
-import "@fontsource-variable/inter";
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/unbounded";
+import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import Entete from "@/components/Entete";
@@ -30,27 +31,20 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f1e7" },
-    { media: "(prefers-color-scheme: dark)", color: "#12110e" },
-  ],
+  themeColor: "#07080a",
+  colorScheme: "dark",
+  viewportFit: "cover",
 };
-
-// Applique le thème choisi avant l'affichage (évite un flash clair/sombre).
-const scriptTheme = `try{var t=localStorage.getItem('macs-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: scriptTheme }} />
-      </head>
       <body className="min-h-dvh flex flex-col">
-        <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 bg-surligneur text-[#17140f] px-3 py-2 rounded">
+        <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 bg-accent text-fond px-3 py-2 rounded">
           Aller au contenu
         </a>
         <Entete />
-        <main id="contenu" className="flex-1">
+        <main id="contenu" className="flex-1 pb-20 md:pb-0">
           {children}
         </main>
         <PiedDePage />
