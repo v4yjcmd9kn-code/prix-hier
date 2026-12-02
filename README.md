@@ -6,6 +6,8 @@ Chaque lundi, une édition : la personne coche son profil (locataire, Livret A, 
 - **Gratuit** : l'édition générale, le chiffre total de la semaine et le détail de l'actu la plus importante.
 - **Abonné (4,90 €/mois ou 49 €/an)** : tous les montants, les calculs ajustables, la lettre personnalisée, les archives.
 
+En plus : une page **Marchés en direct** (CAC 40, Euro Stoxx 50, DAX, S&P 500, Nasdaq, euro-dollar, pétrole, or, bitcoin, ether) avec graphiques interactifs en courbe ou en bougies, et un bandeau de cours sur tout le site. Pour chaque marché, un encadré explique ce que son mouvement change pour ton argent.
+
 Le site fonctionne **tout de suite, sans aucun compte externe**, en « mode démo » : le paiement est simulé d'un clic. Chaque service (comptes, paiement, IA, e-mails) s'ajoute plus tard en recopiant des clés dans Vercel.
 
 ---
@@ -77,6 +79,8 @@ puis ouvre http://localhost:3000.
 
 - Compléter les éléments surlignés dans **Mentions légales**, **CGV** et **Confidentialité** (identité de l'éditeur, SIREN, médiateur de la consommation, e-mail de contact). Faire relire les CGV.
 - Supprimer l'édition d'exemple et publier une première vraie édition relue.
+- **Données de marché.** Les indices, devises et matières viennent pour l'instant de l'API publique non officielle de Yahoo Finance, et les cryptos de l'API publique de Binance (temps réel). C'est très bien pour tester, mais avant de faire payer des abonnés il faut une source sous licence (par exemple Twelve Data, environ 30 €/mois pour un usage commercial) : il suffit de remplacer `lib/marche/sources.ts`. Si une source ne répond pas, le site bascule seul sur des cours simulés et l'affiche clairement (étiquette « Simulation »).
+- Sur Vercel, placer les fonctions en Europe (réglage *Functions → Region : Paris cdg1*) : les cours sont mis en cache 15 secondes, donc un seul appel aux sources par tranche de 15 s, quel que soit le nombre de visiteurs.
 - Rester sur de l'information générale : jamais de recommandation sur un titre, un émetteur ou une crypto précise (règles AMF). C'est déjà inscrit dans les consignes données à l'IA.
 
 ## Organisation du code
@@ -85,9 +89,11 @@ puis ouvre http://localhost:3000.
 | --- | --- |
 | `app/` | Les pages (accueil, ma-semaine, profil, éditions, tarifs, compte…) et l'API (`app/api/`) |
 | `components/` | Les blocs d'interface (parcours profil, cartes d'actu, compteur animé…) |
+| `components/marche/` | Les graphiques de cours, la liste des marchés, le bandeau défilant |
 | `lib/` | Le moteur : profils, calculs d'impact, abonnement, Supabase, Stripe |
+| `lib/marche/` | Les marchés suivis, la récupération des cours (et leur simulation de secours) |
 | `contenu/editions/` | Les éditions publiées (une par semaine, au format JSON) |
 | `scripts/` | Rédaction IA, vérification, envoi de la lettre |
 | `supabase/schema.sql` | Les tables de la base de données |
 
-Technique : Next.js 16, React 19, Tailwind CSS 4, Supabase, Stripe, Resend, API Claude. Pages publiques pré-générées (rapides et bien référencées), aucun traceur publicitaire.
+Technique : Next.js 16, React 19, Tailwind CSS 4, TradingView Lightweight Charts, Motion, Supabase, Stripe, Resend, API Claude. Pages publiques pré-générées (rapides et bien référencées), aucun traceur publicitaire.

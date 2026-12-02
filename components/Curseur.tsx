@@ -10,7 +10,7 @@ export default function Curseur({ champ, valeur, onChange }: { champ: Champ; val
   return (
     <div className="space-y-1">
       <div className="flex items-baseline justify-between gap-3 text-sm">
-        <label htmlFor={id} className="text-encre-2">{m.label}</label>
+        <label htmlFor={id} className="text-attenue">{m.label}</label>
         <span className="chiffres font-semibold whitespace-nowrap">{fmtChamp(champ, valeur)}</span>
       </div>
       <input

@@ -46,16 +46,16 @@ export default async function PageEdition({ params }: PageProps<"/editions/[slug
   return (
     <article className="mx-auto max-w-3xl px-4 py-10 sm:py-14">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <nav className="text-sm text-encre-2"><Link href="/editions" className="hover:underline">Éditions</Link> / {e.titre}</nav>
-      <header className="mt-4 border-b-4 border-double border-encre pb-6">
-        <p className="text-sm uppercase tracking-[0.16em] text-encre-2">Édition générale · {dateFr(e.publieLe)}</p>
-        <h1 className="font-titre text-4xl sm:text-6xl font-semibold mt-2 text-balance">{e.titre}</h1>
-        <p className="mt-4 font-titre italic text-xl text-encre-2 leading-relaxed">{e.edito}</p>
+      <nav className="text-sm text-attenue"><Link href="/editions" className="hover:underline">Éditions</Link> / {e.titre}</nav>
+      <header className="mt-4 border-b-4 border-double border-texte pb-6">
+        <p className="text-sm uppercase tracking-[0.16em] text-attenue">Édition générale · {dateFr(e.publieLe)}</p>
+        <h1 className="font-display text-4xl sm:text-6xl font-semibold mt-2 text-balance">{e.titre}</h1>
+        <p className="mt-4 font-display italic text-xl text-attenue leading-relaxed">{e.edito}</p>
       </header>
 
-      <div className="my-8 rounded-2xl bg-nuit text-white p-5 sm:flex items-center justify-between gap-6">
+      <div className="my-8 rounded-2xl liseret bg-panneau-2 p-5 sm:flex items-center justify-between gap-6">
         <p className="font-semibold">Combien ça change pour toi ? Fais le calcul avec ta situation, en 30 secondes.</p>
-        <Link href="/ma-semaine" className="mt-3 sm:mt-0 inline-block shrink-0 rounded-full bg-surligneur text-[#17140f] px-5 py-2.5 font-semibold">Calculer</Link>
+        <Link href="/ma-semaine" className="mt-3 sm:mt-0 inline-block shrink-0 rounded-full bg-accent text-fond px-5 py-2.5 font-semibold">Calculer</Link>
       </div>
 
       <ol className="space-y-12">
@@ -64,30 +64,30 @@ export default async function PageEdition({ params }: PageProps<"/editions/[slug
           return (
             <li key={a.id} id={a.id} className="scroll-mt-24">
               <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
-                <span className="chiffres text-encre-2">{String(i + 1).padStart(2, "0")}</span>
-                <span className="rounded-full bg-papier-2 px-2.5 py-1">{CATEGORIES_META[a.categorie].emoji} {CATEGORIES_META[a.categorie].label}</span>
+                <span className="chiffres text-attenue">{String(i + 1).padStart(2, "0")}</span>
+                <span className="rounded-full bg-panneau-2 px-2.5 py-1">{CATEGORIES_META[a.categorie].emoji} {CATEGORIES_META[a.categorie].label}</span>
                 <span className={`rounded-full px-2.5 py-1 ${CERTITUDES_META[a.certitude].classe}`}>{CERTITUDES_META[a.certitude].label}</span>
-                {a.dateEffet && <span className="text-encre-2">Effet : {dateFr(a.dateEffet)}</span>}
+                {a.dateEffet && <span className="text-attenue">Effet : {dateFr(a.dateEffet)}</span>}
               </div>
-              <h2 className="font-titre text-2xl sm:text-3xl font-semibold mt-3 text-balance">{a.titre}</h2>
+              <h2 className="font-display text-2xl sm:text-3xl font-semibold mt-3 text-balance">{a.titre}</h2>
               <p className="mt-3 text-lg font-medium leading-relaxed">{a.chapo}</p>
-              <p className="mt-3 leading-relaxed text-encre-2">{a.explication}</p>
+              <p className="mt-3 leading-relaxed text-attenue">{a.explication}</p>
               <dl className="mt-4 grid gap-3 sm:grid-cols-2 text-sm">
-                <div className="rounded-xl bg-papier-2 p-4">
+                <div className="rounded-xl bg-panneau-2 p-4">
                   <dt className="font-semibold">Qui est concerné</dt>
-                  <dd className="text-encre-2 mt-1 first-letter:uppercase">{qui}</dd>
+                  <dd className="text-attenue mt-1 first-letter:uppercase">{qui}</dd>
                 </div>
-                <div className="rounded-xl bg-papier-2 p-4">
+                <div className="rounded-xl bg-panneau-2 p-4">
                   <dt className="font-semibold">Exemple chiffré</dt>
-                  <dd className="text-encre-2 mt-1">{a.exempleGeneral}</dd>
+                  <dd className="text-attenue mt-1">{a.exempleGeneral}</dd>
                 </div>
               </dl>
-              <p className="mt-3 text-sm text-encre-2">
+              <p className="mt-3 text-sm text-attenue">
                 Sources :{" "}
                 {a.sources.map((s, k) => (
                   <span key={s.url + k}>
                     {k > 0 && " · "}
-                    <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-encre">{s.nom}</a>
+                    <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-texte">{s.nom}</a>
                   </span>
                 ))}
               </p>
@@ -96,8 +96,8 @@ export default async function PageEdition({ params }: PageProps<"/editions/[slug
         })}
       </ol>
 
-      <div className="mt-16 rounded-3xl bg-nuit text-white p-8 space-y-4">
-        <h2 className="font-titre text-3xl font-semibold">Reçois la prochaine édition lundi</h2>
+      <div className="mt-16 rounded-3xl liseret bg-panneau-2 p-8 space-y-4">
+        <h2 className="font-display text-3xl font-semibold">Reçois la prochaine édition lundi</h2>
         <FormLettre sombre />
       </div>
     </article>
