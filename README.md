@@ -35,12 +35,14 @@ Toutes les clés se recopient dans **Vercel → Settings → Environment Variabl
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (clé « publishable »)
    - `SUPABASE_SECRET_KEY` (clé « secret », à ne jamais montrer)
 4. **Authentication → URL Configuration** : *Site URL* = l'adresse de ton site, et ajoute `https://ton-site/auth/confirmer` dans *Redirect URLs*.
+5. **Authentication → Emails → Magic Link** : ajoute la ligne `Ton code : {{ .Token }}` dans le modèle d'e-mail. Les lecteurs peuvent alors taper ce code à 6 chiffres au lieu de cliquer sur le lien (pratique quand l'e-mail s'ouvre sur un autre téléphone ou dans l'appli Gmail).
 
-Effet : la connexion par lien magique et l'inscription à la lettre fonctionnent pour de vrai.
+Effet : la connexion et l'inscription à la lettre fonctionnent pour de vrai.
+Limite à connaître : l'envoi d'e-mails intégré à Supabase est plafonné à quelques e-mails par heure. Pour plus de quelques inscriptions par heure, branche Resend dans **Authentication → Emails → SMTP Settings** (voir d).
 
 ### b) Stripe : le paiement (mode test d'abord, sans frais)
 1. **stripe.com** → crée un compte, laisse le bouton **Test mode** activé.
-2. **Product catalog → Add product** « Abonnement Mon Argent Cette Semaine » avec deux prix récurrents : 4,90 €/mois et 49 €/an. Copie l'identifiant de chaque prix (`price_…`) dans `STRIPE_PRICE_MENSUEL` et `STRIPE_PRICE_ANNUEL`.
+2. Rien à créer dans le catalogue : les prix (4,90 €/mois et 49 €/an) sont définis dans `lib/config.ts`. *Facultatif* : si tu préfères gérer les prix dans Stripe, crée un produit et recopie ses identifiants `price_…` dans `STRIPE_PRICE_MENSUEL` et `STRIPE_PRICE_ANNUEL`.
 3. **Developers → API keys** : la *Secret key* (`sk_test_…`) va dans `STRIPE_SECRET_KEY`.
 4. **Developers → Webhooks → Add endpoint** : adresse `https://ton-site/api/stripe/webhook`, événements `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`. Copie le *Signing secret* (`whsec_…`) dans `STRIPE_WEBHOOK_SECRET`.
 5. **Settings → Billing → Customer portal** : active-le (permet aux abonnés de résilier seuls).
@@ -48,22 +50,30 @@ Effet : la connexion par lien magique et l'inscription à la lettre fonctionnent
 Pour tester un paiement : carte `4242 4242 4242 4242`, date future, n'importe quel code.
 Dès que Stripe et Supabase sont branchés, le mode démo se coupe tout seul. Pour encaisser pour de vrai : finalise ton compte Stripe (statut juridique, IBAN), puis remplace les clés de test par les clés « live ».
 
-### c) Anthropic : la rédaction assistée par IA (payant à l'usage, quelques euros par mois)
-**console.anthropic.com → API Keys** → crée une clé. Celle-ci sert sur ton ordinateur (voir la routine), dans un fichier `.env.local` : `ANTHROPIC_API_KEY=…`.
+### c) Anthropic : la rédaction automatique par IA (payant à l'usage, environ 1 à 3 € par édition)
+1. **console.anthropic.com** → ajoute un moyen de paiement et un petit crédit (5 €), puis **API Keys → Create Key**.
+2. Sur **GitHub**, dans ton dépôt : **Settings → Secrets and variables → Actions → New repository secret**, nom `ANTHROPIC_API_KEY`, valeur = la clé. (Pas dans Vercel : la rédaction tourne sur GitHub.)
+3. Toujours sur GitHub : **Settings → Actions → General**, coche **Allow GitHub Actions to create and approve pull requests** → Save.
+4. Facultatif : dans **Secrets and variables → Actions → Variables**, ajoute `SITE_URL` = l'adresse de ton site, pour recevoir le lien direct de chaque édition publiée.
+
+Pour tester tout de suite sans attendre lundi : onglet **Actions → Édition de la semaine → Run workflow**.
 
 ### d) Resend : l'envoi de la lettre (gratuit jusqu'à 3 000 e-mails/mois)
 **resend.com** → ajoute ton nom de domaine (obligatoire pour envoyer à tout le monde), puis crée une clé API → `RESEND_API_KEY`. Renseigne aussi `LETTRE_EXPEDITEUR` et `LETTRE_SECRET` (une longue phrase au hasard).
 
-## 3. La routine du lundi (environ 1 heure)
+## 3. La routine du lundi (20 à 30 minutes, depuis ton téléphone si tu veux)
 
-Sur ton ordinateur, dans le dossier du projet (une fois : installer **Node.js 22** depuis nodejs.org, puis `npm install`) :
+Rien à installer. Tout se passe sur GitHub et sur le lien d'aperçu :
 
-1. `npm run rediger` : Claude cherche les nouveautés sur les sites officiels et écrit un **brouillon** dans `contenu/brouillons/AAAA-MM-JJ.json` (avec ses notes de recherche à côté).
-2. **Relis** chaque actu : clique les sources, vérifie les chiffres, les dates et le signe des montants (positif = la personne y gagne). Supprime ce qui est douteux.
-3. Mets `"relu": true`, déplace le fichier dans `contenu/editions/`.
-4. `npm run verifier` : contrôle le format et affiche chaque calcul pour un profil test.
-5. Envoie sur GitHub (ou demande-moi de le faire) : le site se met à jour.
-6. `npm run envoyer-lettre` (aperçu) puis `npm run envoyer-lettre -- --envoyer`.
+1. **Lundi vers 5 h 30**, l'IA cherche les nouveautés sur les sites officiels, rédige l'édition et ouvre une demande de relecture « 📰 Semaine du … : à relire ». GitHub t'envoie un e-mail.
+2. Ouvre l'**aperçu Vercel** (lien dans le commentaire de Vercel) puis le bandeau violet **Relire l'édition**. Chaque actu montre ses sources et un **contrôle du calcul**. Vérifie les chiffres, les dates et le signe des montants (positif = le lecteur y gagne).
+3. **Tout est bon** : écris `publier` en commentaire de la demande. Un robot marque l'édition comme relue, revérifie tout et la met en ligne.
+   **Une correction** : écris-la en commentaire et demande à Claude de l'appliquer. **Pas d'édition** : ferme la demande.
+
+Le robot ne publie jamais seul : sans ton commentaire, rien ne part. Seules les personnes qui gèrent le dépôt peuvent publier.
+Tu peux aussi lancer la rédaction à la main (onglet **Actions → Édition de la semaine → Run workflow**) en lui donnant une date et tes consignes (« parle de la revalorisation des APL »…).
+
+Sur ton ordinateur, l'ancienne méthode marche toujours : `npm run rediger` écrit un brouillon dans `contenu/brouillons/`, `npm run verifier` contrôle tout. L'envoi de la lettre : `npm run envoyer-lettre` (aperçu) puis `npm run envoyer-lettre -- --envoyer`.
 
 Le format d'une édition est décrit par l'exemple `contenu/editions/2026-11-30.json` (une édition **d'exemple** aux chiffres illustratifs : à supprimer avant le lancement public).
 

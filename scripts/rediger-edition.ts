@@ -5,6 +5,8 @@
 //   npm run rediger                       → édition du lundi de cette semaine
 //   npm run rediger -- 2026-12-07         → édition d'une semaine précise (date du lundi)
 //   npm run rediger -- 2026-12-07 notes.md → en ajoutant tes propres notes / liens
+//   npm run rediger -- --dans-editions    → écrit directement dans contenu/editions/ (toujours avec "relu": false) :
+//                                           c'est ce que fait la rédaction automatique du lundi (.github/workflows/edition-hebdo.yml)
 //
 // Il faut une clé API Anthropic dans .env.local (ANTHROPIC_API_KEY=...).
 import fs from "node:fs";
@@ -43,8 +45,10 @@ function lundi(d = new Date()): string {
   return x.toISOString().slice(0, 10);
 }
 
-const slug = process.argv[2] && /^\d{4}-\d{2}-\d{2}$/.test(process.argv[2]) ? process.argv[2] : lundi();
-const notes = process.argv[3] && fs.existsSync(process.argv[3]) ? fs.readFileSync(process.argv[3], "utf8") : "";
+const args = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+const dansEditions = process.argv.includes("--dans-editions");
+const slug = args[0] && /^\d{4}-\d{2}-\d{2}$/.test(args[0]) ? args[0] : lundi();
+const notes = [args[1] && fs.existsSync(args[1]) ? fs.readFileSync(args[1], "utf8") : "", process.env.NOTES_REDACTION ?? ""].filter((x) => x.trim()).join("\n\n");
 
 if (!process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN) {
   console.error("Il manque ANTHROPIC_API_KEY dans .env.local (voir le README, étape « Rédaction IA »).");
@@ -147,9 +151,17 @@ const verifie = SchemaEdition.safeParse(edition);
 if (!verifie.success) {
   console.error("Le brouillon ne respecte pas le format :", verifie.error.issues);
 }
+if (!verifie.success) process.exitCode = 1;
 fs.mkdirSync("contenu/brouillons", { recursive: true });
-const sortie = path.join("contenu/brouillons", `${slug}.json`);
-fs.writeFileSync(sortie, JSON.stringify({ ...edition, relu: false }, null, 2) + "\n");
+const dossier = dansEditions ? "contenu/editions" : "contenu/brouillons";
+const sortie = path.join(dossier, `${slug}.json`);
+if (dansEditions && fs.existsSync(sortie) && JSON.parse(fs.readFileSync(sortie, "utf8")).relu) {
+  console.error(`${sortie} existe déjà et a été relue : je n'y touche pas.`);
+  process.exit(1);
+}
+// Jamais publié tout seul : "relu" reste à false et "exemple" à false, quoi que le modèle ait renvoyé.
+fs.writeFileSync(sortie, JSON.stringify({ ...edition, slug, relu: false, exemple: false }, null, 2) + "\n");
 fs.writeFileSync(path.join("contenu/brouillons", `${slug}-recherche.md`), recherche);
 console.log(`\n✓ Brouillon écrit dans ${sortie}`);
-console.log("Prochaines étapes : relis-le, corrige-le, mets \"relu\": true, déplace-le dans contenu/editions/, puis lance npm run verifier.");
+if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `slug=${slug}\ntitre=${edition.titre}\nnb=${edition.actus.length}\n`);
+if (!dansEditions) console.log("Prochaines étapes : relis-le, corrige-le, mets \"relu\": true, déplace-le dans contenu/editions/, puis lance npm run verifier.");

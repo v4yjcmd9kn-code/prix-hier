@@ -1,0 +1,115 @@
+# Chaque lundi matin, l'IA rédige un BROUILLON de l'édition à partir des sources officielles,
+# puis ouvre une demande de fusion (pull request) à relire. Rien n'est publié sans ton feu vert.
+# Tu peux aussi le lancer à la main : onglet Actions → « Édition de la semaine » → Run workflow.
+name: Édition de la semaine
+
+on:
+  schedule:
+    - cron: "30 4 * * 1" # lundi, 5 h 30 heure de Paris en hiver (6 h 30 en été)
+  workflow_dispatch:
+    inputs:
+      semaine:
+        description: "Date du lundi de la semaine (AAAA-MM-JJ). Laisse vide pour cette semaine."
+        required: false
+      notes:
+        description: "Tes consignes pour l'IA (sujets à traiter, liens). Facultatif."
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: edition-hebdo
+
+jobs:
+  rediger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Vérifier que la clé IA est enregistrée
+        id: cle
+        env:
+          CLE: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$CLE" ]; then
+            echo "::warning::Pas de secret ANTHROPIC_API_KEY : la rédaction automatique est en pause (voir le guide, étape « Rédaction IA »)."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.cle.outputs.ok == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.cle.outputs.ok == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+        if: steps.cle.outputs.ok == 'true'
+
+      - name: Rédiger le brouillon (recherche sur les sites officiels, puis rédaction)
+        id: redaction
+        if: steps.cle.outputs.ok == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          NOTES_REDACTION: ${{ inputs.notes }}
+          SEMAINE: ${{ inputs.semaine }}
+        run: |
+          if [ -n "$SEMAINE" ] && ! [[ "$SEMAINE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+            echo "::error::La date doit être au format AAAA-MM-JJ (exemple : 2026-12-07)."; exit 1
+          fi
+          npm run rediger -- $SEMAINE --dans-editions
+
+      - name: Contrôler le format et les calculs
+        id: verif
+        if: steps.cle.outputs.ok == 'true'
+        continue-on-error: true
+        run: npm run verifier
+
+      - name: Ouvrir la demande de relecture
+        if: steps.cle.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLUG: ${{ steps.redaction.outputs.slug }}
+          TITRE: ${{ steps.redaction.outputs.titre }}
+          NB: ${{ steps.redaction.outputs.nb }}
+          VERIF: ${{ steps.verif.outcome }}
+        run: |
+          BRANCHE="edition/$SLUG"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCHE"
+          git add contenu/
+          git commit -m "Brouillon IA : $TITRE"
+          git push --force origin "$BRANCHE"
+
+          if [ "$VERIF" = "success" ]; then CONTROLE="✅ Format et calculs vérifiés automatiquement."; else CONTROLE="⚠️ Le contrôle automatique a trouvé un problème : le détail est dans l'onglet Actions ; demande à Claude de corriger avant de publier."; fi
+          cat > corps.md <<CORPS
+          ## $TITRE : brouillon à relire
+
+          L'IA a préparé **$NB actus** à partir des sources officielles. Rien n'est publié tant que tu n'as pas donné ton feu vert.
+
+          $CONTROLE
+
+          ### Comment relire (10 à 20 minutes)
+          1. Attends le commentaire de **Vercel** juste en dessous (1 à 2 minutes), puis clique sur **Visit Preview**.
+          2. Sur l'aperçu, clique sur le bandeau violet **Relire l'édition** : chaque actu y montre ses sources et un contrôle du calcul.
+          3. Vérifie les chiffres et les dates en ouvrant les sources.
+
+          ### Ensuite
+          - **Tout est bon** : écris simplement \`publier\` en commentaire ci-dessous. L'édition part en ligne toute seule.
+          - **Une correction** : décris-la en commentaire, ou demande-la à Claude dans ton projet.
+          - **Pas d'édition cette semaine** : clique sur **Close pull request**.
+
+          Les notes de recherche de l'IA sont dans \`contenu/brouillons/$SLUG-recherche.md\`.
+          CORPS
+
+          if [ -z "$(gh pr list --head "$BRANCHE" --state open --json number --jq '.[].number')" ]; then
+            gh pr create --base main --head "$BRANCHE" --title "📰 $TITRE : à relire" --body-file corps.md
+          else
+            gh pr comment "$BRANCHE" --body "Brouillon mis à jour : relis à nouveau l'aperçu."
+          fi

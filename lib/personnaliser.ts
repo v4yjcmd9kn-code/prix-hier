@@ -46,7 +46,7 @@ export function personnaliser(
 
   const concernees = brutes.filter((b) => b.concerne);
   return {
-    edition: { slug: edition.slug, titre: edition.titre, exemple: edition.exemple, edito: edition.edito },
+    edition: { slug: edition.slug, titre: edition.titre, exemple: edition.exemple, edito: edition.edito, brouillon: edition.brouillon },
     editionsDisponibles: opts.editionsDisponibles,
     premium: opts.premium,
     modeDemo: opts.modeDemo,

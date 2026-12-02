@@ -198,6 +198,7 @@ export default function MaSemaine() {
           <Link href="/profil" className="rounded-full bg-panneau-2 border border-ligne px-4 py-2 text-sm font-bold hover:bg-panneau-3">Mon profil</Link>
         </div>
         {rep.edition.exemple && <p className="relative mt-4 text-xs text-discret">Édition d&apos;exemple : chiffres illustratifs.</p>}
+        {rep.edition.brouillon && <p className="relative mt-4 text-xs font-semibold text-violet">Brouillon pas encore publié : visible seulement sur l&apos;aperçu de relecture.</p>}
       </section>
 
       {reglages && (
