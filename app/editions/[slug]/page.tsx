@@ -5,7 +5,22 @@ import FormLettre from "@/components/FormLettre";
 import { CATEGORIES_META, CERTITUDES_META, dateFr } from "@/lib/categories";
 import { NOM_SITE, SITE_URL } from "@/lib/config";
 import { editionParSlug, toutesLesEditions } from "@/lib/editions";
-import { decrireConcerne } from "@/lib/profil";
+import { calculer, eurosSigne } from "@/lib/impact";
+import { PROFIL_VIDE, decrireConcerne } from "@/lib/profil";
+import type { Profil } from "@/lib/types";
+
+/** Profil « tout coché » avec les montants moyens : sert à contrôler chaque calcul pendant la relecture. */
+const PROFIL_CONTROLE: Profil = {
+  ...PROFIL_VIDE,
+  logement: "locataire",
+  bailleur: true,
+  credit: "variable",
+  epargne: ["livretA", "ldds", "lep", "pel", "assuranceVie", "pea", "per", "crypto"],
+  statut: "salarie",
+  enfants: 2,
+  voiture: "thermique",
+  chauffage: "gaz",
+};
 
 export const dynamicParams = false;
 
@@ -23,7 +38,7 @@ export async function generateMetadata({ params }: PageProps<"/editions/[slug]">
     description,
     alternates: { canonical: `/editions/${e.slug}` },
     openGraph: { type: "article", title: e.titre, description, publishedTime: e.publieLe },
-    robots: e.exemple ? { index: false } : undefined,
+    robots: e.exemple || e.brouillon ? { index: false } : undefined,
   };
 }
 
@@ -47,10 +62,24 @@ export default async function PageEdition({ params }: PageProps<"/editions/[slug
     <article className="mx-auto max-w-3xl px-4 py-10 sm:py-14">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <nav className="text-sm text-attenue"><Link href="/editions" className="hover:underline">Éditions</Link> / {e.titre}</nav>
-      <header className="mt-4 border-b-4 border-double border-texte pb-6">
+      {e.brouillon && (
+        <section className="mt-5 rounded-3xl border border-violet/40 bg-violet/10 p-5 sm:p-6">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-violet">Brouillon rédigé par l&apos;IA · à relire</p>
+          <ul className="mt-3 space-y-1.5 text-[15px] text-texte/90 list-disc pl-5">
+            <li>Ouvre chaque source et vérifie les chiffres et les dates d&apos;effet.</li>
+            <li>Regarde l&apos;encadré « Contrôle du calcul » sous chaque actu : le montant doit avoir l&apos;air raisonnable.</li>
+            <li>Aucune actu ne doit conseiller d&apos;acheter ou de vendre un produit précis.</li>
+          </ul>
+          <p className="mt-4 text-sm text-attenue">
+            <strong className="text-texte">Tout est bon ?</strong> Sur la page GitHub de cette édition, écris le commentaire <code className="rounded bg-panneau-3 px-1.5 py-0.5 text-texte">publier</code> : elle part en ligne en 2 minutes.
+            {" "}<strong className="text-texte">Une correction ?</strong> Écris-la en commentaire sur GitHub ou demande-la à Claude.
+          </p>
+        </section>
+      )}
+      <header className="mt-4 border-b border-ligne pb-6">
         <p className="text-sm uppercase tracking-[0.16em] text-attenue">Édition générale · {dateFr(e.publieLe)}</p>
         <h1 className="font-display text-4xl sm:text-6xl font-semibold mt-2 text-balance">{e.titre}</h1>
-        <p className="mt-4 font-display italic text-xl text-attenue leading-relaxed">{e.edito}</p>
+        <p className="mt-4 text-xl text-attenue leading-relaxed">{e.edito}</p>
       </header>
 
       <div className="my-8 rounded-2xl liseret bg-panneau-2 p-5 sm:flex items-center justify-between gap-6">
@@ -82,6 +111,23 @@ export default async function PageEdition({ params }: PageProps<"/editions/[slug
                   <dd className="text-attenue mt-1">{a.exempleGeneral}</dd>
                 </div>
               </dl>
+              {e.brouillon && (
+                <div className="mt-3 rounded-xl border border-violet/30 bg-violet/5 p-4 text-sm">
+                  <p className="font-semibold text-violet">Contrôle du calcul (profil test : tout coché, montants moyens)</p>
+                  <ul className="mt-2 space-y-1.5">
+                    {a.impacts.map((im, k) => {
+                      const c = calculer(PROFIL_CONTROLE, im);
+                      return (
+                        <li key={k}>
+                          <span className="font-medium">{im.libelle}</span> :{" "}
+                          <span className={`chiffres font-bold ${c.montant === null ? "text-attenue" : c.montant >= 0 ? "text-hausse" : "text-baisse"}`}>{c.montant === null ? "à savoir" : eurosSigne(c.montant)}</span>
+                          <span className="block chiffres font-mono text-xs text-attenue">{c.formule} · {decrireConcerne(im.concerne)}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              )}
               <p className="mt-3 text-sm text-attenue">
                 Sources :{" "}
                 {a.sources.map((s, k) => (

@@ -3,6 +3,7 @@ import "@fontsource-variable/unbounded";
 import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
+import BandeauRelecture from "@/components/BandeauRelecture";
 import Entete from "@/components/Entete";
 import PiedDePage from "@/components/PiedDePage";
 import { NOM_SITE, SITE_URL } from "@/lib/config";
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 bg-accent text-fond px-3 py-2 rounded">
           Aller au contenu
         </a>
+        <BandeauRelecture />
         <Entete />
         <main id="contenu" className="flex-1 pb-20 md:pb-0">
           {children}

@@ -49,7 +49,8 @@ export function calculer(p: Profil, impact: Impact): ImpactCalcule {
     case "pourcentage": {
       const base = c.champs.reduce((s, ch) => s + valeur(p, ch), 0);
       const montant = (base * c.taux * c.multiplicateur) / 100;
-      const baseTxt = c.champs.map((ch) => fmtChamp(ch, valeur(p, ch))).join(" + ");
+      const termes = c.champs.map((ch) => fmtChamp(ch, valeur(p, ch)));
+      const baseTxt = termes.length > 1 ? `(${termes.join(" + ")})` : termes.join("");
       const mult = c.multiplicateur !== 1 ? ` × ${nf2.format(c.multiplicateur)}${c.multiplicateur === 12 ? " mois" : ""}` : "";
       return { libelle: impact.libelle, montant, champs, formule: `${baseTxt}${mult} × ${pts(c.taux)} % = ${eurosSigne(montant)}` };
     }

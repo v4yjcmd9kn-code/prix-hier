@@ -4,8 +4,8 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3
 export const NOM_SITE = "Mon Argent Cette Semaine";
 
 export const PRIX = {
-  mensuel: { montant: "4,90 €", periode: "par mois" },
-  annuel: { montant: "49 €", periode: "par an", note: "soit 2 mois offerts" },
+  mensuel: { montant: "4,90 €", periode: "par mois", centimes: 490 },
+  annuel: { montant: "49 €", periode: "par an", note: "soit 2 mois offerts", centimes: 4900 },
 };
 
 export const supabaseUrl = () => process.env.NEXT_PUBLIC_SUPABASE_URL || "";
@@ -15,7 +15,7 @@ export const supabaseCleeSecrete = () => process.env.SUPABASE_SECRET_KEY || proc
 
 export const supabaseConfigure = () => Boolean(supabaseUrl() && supabaseCleePublique());
 export const stripeConfigure = () =>
-  Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_PRICE_MENSUEL && supabaseConfigure() && supabaseCleeSecrete());
+  Boolean(process.env.STRIPE_SECRET_KEY && supabaseConfigure() && supabaseCleeSecrete());
 
 /** Mode démo : tant que le paiement n'est pas branché, l'abonnement s'active d'un clic (cookie) pour tester. */
 export const modeDemo = () => !stripeConfigure();

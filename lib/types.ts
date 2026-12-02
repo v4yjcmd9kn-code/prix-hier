@@ -110,6 +110,8 @@ export type Edition = {
   exemple: boolean;
   edito: string;
   actus: Actu[];
+  /** Ajouté au chargement : édition pas encore relue, visible seulement sur les aperçus de relecture. */
+  brouillon?: boolean;
 };
 
 /** Ce que l'API renvoie pour une actu, une fois croisée avec un profil. */
@@ -138,7 +140,7 @@ export type ActuPerso = {
 };
 
 export type ReponseMaSemaine = {
-  edition: { slug: string; titre: string; exemple: boolean; edito: string };
+  edition: { slug: string; titre: string; exemple: boolean; edito: string; brouillon?: boolean };
   editionsDisponibles: { slug: string; titre: string }[];
   premium: boolean;
   modeDemo: boolean;
