@@ -1,6 +1,6 @@
 // Données SIMULÉES, utilisées seulement quand aucune source de marché ne répond.
 // Elles sont toujours signalées comme telles à l'écran.
-import { instrumentParId, marcheOuvert, type Bougie, type Cotation, type Periode } from "./instruments.ts";
+import { instrumentParId, joursDepuisJanvier, marcheOuvert, type Bougie, type Cotation, type Periode } from "./instruments.ts";
 
 function graine(s: string): () => number {
   let h = 2166136261;
@@ -21,6 +21,7 @@ const PAS: Record<Periode, { n: number; ms: number }> = {
   "5J": { n: 170, ms: 15 * 60_000 },
   "1M": { n: 180, ms: 4 * 3600_000 },
   "6M": { n: 126, ms: 86_400_000 },
+  YTD: { n: 0, ms: 86_400_000 }, // calculé selon la date du jour
   "1A": { n: 252, ms: 86_400_000 },
   "5A": { n: 260, ms: 7 * 86_400_000 },
 };
@@ -28,7 +29,8 @@ const PAS: Record<Periode, { n: number; ms: number }> = {
 export function historiqueSimule(id: string, periode: Periode, maintenant = Date.now()): Bougie[] {
   const inst = instrumentParId(id);
   if (!inst) return [];
-  const { n, ms } = PAS[periode];
+  const { ms } = PAS[periode];
+  const n = periode === "YTD" ? joursDepuisJanvier(new Date(maintenant)) : PAS[periode].n;
   // La graine change chaque heure : la courbe reste stable d'un rechargement à l'autre.
   const r = graine(`${id}-${periode}-${Math.floor(maintenant / 3600_000)}`);
   const volPas = inst.volatilite * Math.sqrt(ms / 86_400_000);

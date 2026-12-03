@@ -87,7 +87,7 @@ export default function CarteActu({
               {actu.verrouille ? (
                 <div className="rounded-2xl bg-accent-fond p-4 flex flex-wrap items-center justify-between gap-3">
                   <span className="text-sm">Le montant exact pour toi et le détail du calcul sont réservés aux abonnés.</span>
-                  <Link href="/tarifs" className="rounded-full bg-accent text-fond px-4 py-2 text-sm font-bold">Débloquer</Link>
+                  <Link href="/tarifs" className="rounded-full bg-accent text-encre px-4 py-2 text-sm font-bold">Débloquer</Link>
                 </div>
               ) : (
                 <>

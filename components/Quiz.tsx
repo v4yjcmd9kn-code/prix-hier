@@ -177,7 +177,7 @@ export default function Quiz() {
                       <Curseur key={c} champ={c} valeur={valeur(profil, c)} onChange={(v) => setProfil((p) => ({ ...p, montants: { ...p.montants, [c]: v } }))} />
                     ))}
                   </div>
-                  <motion.button type="button" whileTap={{ scale: 0.97 }} onClick={terminer} className="mt-8 w-full sm:w-auto rounded-full bg-accent text-fond px-8 py-4 font-bold text-lg shadow-[0_10px_40px_-10px_var(--accent)]">
+                  <motion.button type="button" whileTap={{ scale: 0.97 }} onClick={terminer} className="mt-8 w-full sm:w-auto rounded-full bg-accent text-encre px-8 py-4 font-bold text-lg shadow-[0_10px_40px_-10px_var(--accent)]">
                     {dejaUnProfil ? "Enregistrer et voir mon P&L" : "Voir mon P&L de la semaine"}
                   </motion.button>
                 </>

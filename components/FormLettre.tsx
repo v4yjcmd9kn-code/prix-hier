@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 
-export default function FormLettre({ sombre = false }: { sombre?: boolean }) {
+export default function FormLettre({ colonne = false, sombre = false }: { colonne?: boolean; sombre?: boolean }) {
   const [email, setEmail] = useState("");
   const [etat, setEtat] = useState<"repos" | "envoi" | "ok" | "erreur">("repos");
   const [message, setMessage] = useState("");
@@ -21,10 +21,10 @@ export default function FormLettre({ sombre = false }: { sombre?: boolean }) {
     }
   }
 
-  if (etat === "ok") return <p className={`apparait font-semibold ${sombre ? "text-hausse" : "text-hausse"}`}>✓ {message}</p>;
+  if (etat === "ok") return <p className={`apparait font-semibold ${sombre ? "text-accent" : "text-hausse"}`}>✓ {message}</p>;
 
   return (
-    <form onSubmit={envoyer} className="flex flex-col sm:flex-row gap-2.5 w-full max-w-lg">
+    <form onSubmit={envoyer} className={`flex flex-col gap-2.5 w-full ${colonne ? "" : "sm:flex-row max-w-lg"}`}>
       <label htmlFor="email-lettre" className="sr-only">Ton adresse e-mail</label>
       <input
         id="email-lettre"
@@ -34,10 +34,10 @@ export default function FormLettre({ sombre = false }: { sombre?: boolean }) {
         placeholder="ton@email.fr"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        className={"flex-1 rounded-full px-5 py-3 border bg-panneau-2 border-ligne-forte text-texte placeholder:text-discret outline-none focus:border-accent"}
+        className={`flex-1 rounded-full px-5 py-3 border outline-none ${sombre ? "bg-white/10 border-white/20 text-white placeholder:text-white/45 focus:border-accent" : "bg-panneau border-ligne-forte text-texte placeholder:text-discret focus:border-encre"}`}
       />
       <input type="text" name="site" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
-      <button type="submit" disabled={etat === "envoi"} className="rounded-full bg-accent text-fond px-6 py-3 font-bold disabled:opacity-60">
+      <button type="submit" disabled={etat === "envoi"} className={`rounded-full px-6 py-3 font-semibold disabled:opacity-60 ${sombre ? "bg-accent text-encre" : "bg-encre text-white"}`}>
         {etat === "envoi" ? "…" : "Recevoir la lettre gratuite"}
       </button>
       {etat === "erreur" && <p className="text-sm text-baisse sm:basis-full" role="alert">{message}</p>}

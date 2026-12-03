@@ -1,6 +1,6 @@
 import "server-only";
 import { cotationSimulee, historiqueSimule } from "./demo.ts";
-import { INSTRUMENTS, instrumentParId, marcheOuvert, type Bougie, type Cotation, type Historique, type Instrument, type Periode } from "./instruments.ts";
+import { INSTRUMENTS, instrumentParId, joursDepuisJanvier, marcheOuvert, type Bougie, type Cotation, type Historique, type Instrument, type Periode } from "./instruments.ts";
 
 /*
  * Sources gratuites, sans clé :
@@ -45,6 +45,7 @@ const PARAMS_YAHOO: Record<Periode, [string, string]> = {
   "5J": ["5d", "15m"],
   "1M": ["1mo", "60m"],
   "6M": ["6mo", "1d"],
+  YTD: ["ytd", "1d"],
   "1A": ["1y", "1d"],
   "5A": ["5y", "1wk"],
 };
@@ -75,12 +76,14 @@ const PARAMS_BINANCE: Record<Periode, [string, number]> = {
   "5J": ["30m", 240],
   "1M": ["2h", 360],
   "6M": ["1d", 183],
+  YTD: ["1d", 0], // calculé selon la date du jour
   "1A": ["1d", 365],
   "5A": ["1w", 260],
 };
 
 async function binanceBougies(inst: Instrument, periode: Periode, revalidate: number): Promise<Bougie[]> {
-  const [interval, limit] = PARAMS_BINANCE[periode];
+  const [interval, l] = PARAMS_BINANCE[periode];
+  const limit = periode === "YTD" ? joursDepuisJanvier() : l;
   const k = await json<Kline[]>(`${BINANCE}/klines?symbol=${inst.symbole}&interval=${interval}&limit=${limit}`, revalidate);
   return k.map((x) => ({ t: x[0], o: +x[1], h: +x[2], l: +x[3], c: +x[4], v: +x[5] }));
 }

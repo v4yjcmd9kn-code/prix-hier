@@ -27,7 +27,7 @@ export default function BandeauCours() {
                   </Link>
                 );
               })}
-              {connexion === "simule" && <span className="px-4 text-[11px] font-mono text-accent/80 h-9 flex items-center whitespace-nowrap">● DONNÉES SIMULÉES</span>}
+              {connexion === "simule" && <span className="px-4 text-[11px] font-mono text-accent-encre/80 h-9 flex items-center whitespace-nowrap">● DONNÉES SIMULÉES</span>}
             </div>
           ))}
         </div>

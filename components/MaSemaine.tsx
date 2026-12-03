@@ -121,9 +121,9 @@ export default function MaSemaine() {
     return (
       <div className="mx-auto max-w-xl px-4 py-24 text-center space-y-5">
         <p className="mx-auto grid place-items-center size-16 rounded-3xl bg-accent-fond text-3xl">📊</p>
-        <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight">Ton P&amp;L t&apos;attend</h1>
+        <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.045em] leading-[0.95]">Ton P&amp;L t&apos;attend</h1>
         <p className="text-attenue text-lg">8 questions, 30 secondes, aucun montant obligatoire. Ensuite, on calcule ce que l&apos;actu de la semaine change pour toi.</p>
-        <Link href="/profil" className="inline-block rounded-full bg-accent text-fond px-7 py-3.5 font-bold text-lg">Construire mon profil</Link>
+        <Link href="/profil" className="inline-block rounded-full bg-accent text-encre px-7 py-3.5 font-bold text-lg">Construire mon profil</Link>
       </div>
     );
   }
@@ -188,7 +188,7 @@ export default function MaSemaine() {
         ) : (
           <div className="relative mt-6 rounded-2xl liseret bg-accent-fond/50 p-4 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm max-w-md">Débloque le détail de tes {rep.nbConcernees} actus, le graphique de ton P&amp;L et la lettre personnalisée.</p>
-            <Link href="/tarifs" className="rounded-full bg-accent text-fond px-5 py-2.5 text-sm font-bold">4,90 €/mois</Link>
+            <Link href="/tarifs" className="rounded-full bg-accent text-encre px-5 py-2.5 text-sm font-bold">4,90 €/mois</Link>
           </div>
         )}
 
