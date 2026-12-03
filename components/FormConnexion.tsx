@@ -60,7 +60,7 @@ export default function FormConnexion({ url, cle, suite }: { url: string; cle: s
             className="w-full rounded-2xl border border-ligne-forte bg-panneau-2 px-4 py-3.5 outline-none focus:border-accent"
             placeholder="ton@email.fr"
           />
-          <button type="submit" disabled={occupe} className="w-full rounded-full bg-accent text-fond px-6 py-3.5 font-bold disabled:opacity-60">
+          <button type="submit" disabled={occupe} className="w-full rounded-full bg-accent text-encre px-6 py-3.5 font-bold disabled:opacity-60">
             {occupe ? "Envoi…" : "Recevoir mon code de connexion"}
           </button>
           {erreur && <p className="text-sm text-baisse" role="alert">{erreur}</p>}
@@ -89,7 +89,7 @@ export default function FormConnexion({ url, cle, suite }: { url: string; cle: s
             placeholder="••••••"
           />
           {code.length > 6 && (
-            <button type="button" onClick={() => verifier(code)} disabled={occupe} className="w-full rounded-full bg-accent text-fond px-6 py-3.5 font-bold disabled:opacity-60">
+            <button type="button" onClick={() => verifier(code)} disabled={occupe} className="w-full rounded-full bg-accent text-encre px-6 py-3.5 font-bold disabled:opacity-60">
               Valider
             </button>
           )}

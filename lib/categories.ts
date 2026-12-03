@@ -16,7 +16,7 @@ export const CATEGORIES_META: Record<Categorie, { label: string; emoji: string }
 export const CERTITUDES_META: Record<Certitude, { label: string; classe: string }> = {
   officiel: { label: "Officiel", classe: "bg-hausse-fond text-hausse" },
   prevu: { label: "Prévu", classe: "bg-violet/15 text-violet" },
-  a_confirmer: { label: "À confirmer", classe: "bg-accent-fond text-accent" },
+  a_confirmer: { label: "À confirmer", classe: "bg-accent-fond text-accent-encre" },
 };
 
 export function dateFr(iso: string | null): string | null {

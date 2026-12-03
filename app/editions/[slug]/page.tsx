@@ -78,13 +78,13 @@ export default async function PageEdition({ params }: PageProps<"/editions/[slug
       )}
       <header className="mt-4 border-b border-ligne pb-6">
         <p className="text-sm uppercase tracking-[0.16em] text-attenue">Édition générale · {dateFr(e.publieLe)}</p>
-        <h1 className="font-display text-4xl sm:text-6xl font-semibold mt-2 text-balance">{e.titre}</h1>
+        <h1 className="font-display text-4xl sm:text-6xl font-semibold mt-2 text-balance tracking-[-0.045em] leading-[0.95]">{e.titre}</h1>
         <p className="mt-4 text-xl text-attenue leading-relaxed">{e.edito}</p>
       </header>
 
       <div className="my-8 rounded-2xl liseret bg-panneau-2 p-5 sm:flex items-center justify-between gap-6">
         <p className="font-semibold">Combien ça change pour toi ? Fais le calcul avec ta situation, en 30 secondes.</p>
-        <Link href="/ma-semaine" className="mt-3 sm:mt-0 inline-block shrink-0 rounded-full bg-accent text-fond px-5 py-2.5 font-semibold">Calculer</Link>
+        <Link href="/ma-semaine" className="mt-3 sm:mt-0 inline-block shrink-0 rounded-full bg-accent text-encre px-5 py-2.5 font-semibold">Calculer</Link>
       </div>
 
       <ol className="space-y-12">
@@ -98,7 +98,7 @@ export default async function PageEdition({ params }: PageProps<"/editions/[slug
                 <span className={`rounded-full px-2.5 py-1 ${CERTITUDES_META[a.certitude].classe}`}>{CERTITUDES_META[a.certitude].label}</span>
                 {a.dateEffet && <span className="text-attenue">Effet : {dateFr(a.dateEffet)}</span>}
               </div>
-              <h2 className="font-display text-2xl sm:text-3xl font-semibold mt-3 text-balance">{a.titre}</h2>
+              <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.03em] mt-3 text-balance">{a.titre}</h2>
               <p className="mt-3 text-lg font-medium leading-relaxed">{a.chapo}</p>
               <p className="mt-3 leading-relaxed text-attenue">{a.explication}</p>
               <dl className="mt-4 grid gap-3 sm:grid-cols-2 text-sm">
@@ -143,8 +143,8 @@ export default async function PageEdition({ params }: PageProps<"/editions/[slug
       </ol>
 
       <div className="mt-16 rounded-3xl liseret bg-panneau-2 p-8 space-y-4">
-        <h2 className="font-display text-3xl font-semibold">Reçois la prochaine édition lundi</h2>
-        <FormLettre sombre />
+        <h2 className="font-display text-3xl font-semibold tracking-[-0.03em]">Reçois la prochaine édition lundi</h2>
+        <FormLettre />
       </div>
     </article>
   );

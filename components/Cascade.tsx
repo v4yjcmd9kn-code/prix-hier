@@ -27,7 +27,7 @@ export default function Cascade({ marches, actif, onActif }: { marches: Marche[]
   return (
     <div className="relative" onMouseLeave={() => onActif?.(null)}>
       <svg viewBox={`0 0 100 ${H}`} preserveAspectRatio="none" className="w-full h-[180px] overflow-visible" role="img" aria-label="Décomposition de ton impact de la semaine">
-        <line x1="0" x2="100" y1={y(0)} y2={y(0)} stroke="rgba(255,255,255,0.15)" strokeWidth="0.4" vectorEffect="non-scaling-stroke" />
+        <line x1="0" x2="100" y1={y(0)} y2={y(0)} stroke="var(--ligne-forte)" strokeWidth="0.4" vectorEffect="non-scaling-stroke" />
         {pts.map((p, i) => {
           const haut = Math.min(y(p.de), y(p.a));
           const hauteur = Math.max(1.5, Math.abs(y(p.de) - y(p.a)));
@@ -52,7 +52,7 @@ export default function Cascade({ marches, actif, onActif }: { marches: Marche[]
                   x2={(i + 1) * L + L * 0.18}
                   y1={y(p.a)}
                   y2={y(p.a)}
-                  stroke="rgba(255,255,255,0.25)"
+                  stroke="var(--discret)"
                   strokeWidth="0.5"
                   strokeDasharray="1 1"
                   vectorEffect="non-scaling-stroke"
@@ -68,7 +68,7 @@ export default function Cascade({ marches, actif, onActif }: { marches: Marche[]
       <div className="mt-2 grid" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
         {pts.map((p) => (
           <div key={p.id} className={`text-center text-lg leading-none transition-opacity ${actif && actif !== p.id && p.m ? "opacity-30" : ""}`} title={p.m?.libelle ?? "Total"}>
-            {p.m ? p.m.emoji : <span className="text-[10px] font-bold text-accent">TOTAL</span>}
+            {p.m ? p.m.emoji : <span className="text-[10px] font-bold text-accent-encre">TOTAL</span>}
           </div>
         ))}
       </div>

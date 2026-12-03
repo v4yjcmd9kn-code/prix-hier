@@ -2,8 +2,24 @@
 // Pédagogie uniquement : jamais de conseil d'achat ou de vente.
 
 export type TypeInstrument = "indice" | "devise" | "matiere" | "crypto";
-export type Periode = "1J" | "5J" | "1M" | "6M" | "1A" | "5A";
-export const PERIODES: Periode[] = ["1J", "5J", "1M", "6M", "1A", "5A"];
+export type Periode = "1J" | "5J" | "1M" | "6M" | "YTD" | "1A" | "5A";
+export const PERIODES: Periode[] = ["1J", "5J", "1M", "6M", "YTD", "1A", "5A"];
+export const NOM_PERIODE: Record<Periode, string> = { "1J": "1J", "5J": "5J", "1M": "1M", "6M": "6M", YTD: "1er janv.", "1A": "1A", "5A": "5A" };
+export const LIBELLE_PERIODE: Record<Periode, string> = {
+  "1J": "aujourd'hui",
+  "5J": "sur 5 jours",
+  "1M": "sur 1 mois",
+  "6M": "sur 6 mois",
+  YTD: "depuis le 1er janvier",
+  "1A": "sur 1 an",
+  "5A": "sur 5 ans",
+};
+
+/** Nombre de jours écoulés depuis le 1er janvier (au moins 2, pour tracer une courbe). */
+export function joursDepuisJanvier(maintenant = new Date()): number {
+  const debut = Date.UTC(maintenant.getUTCFullYear(), 0, 1);
+  return Math.max(2, Math.ceil((maintenant.getTime() - debut) / 86_400_000));
+}
 
 export type Instrument = {
   id: string;

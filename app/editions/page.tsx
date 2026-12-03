@@ -13,7 +13,7 @@ export default function PageEditions() {
   const editions = toutesLesEditions();
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:py-14">
-      <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight">Toutes les éditions</h1>
+      <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-[-0.045em] leading-[0.95]">Toutes les éditions</h1>
       <p className="mt-2 text-attenue text-lg">L&apos;édition générale est en accès libre. Pour la version calculée selon ta situation, va dans <Link href="/ma-semaine" className="underline underline-offset-4">Ma semaine</Link>.</p>
       <ul className="mt-10 space-y-4">
         {editions.map((e) => {
@@ -22,7 +22,7 @@ export default function PageEditions() {
             <li key={e.slug}>
               <Link href={`/editions/${e.slug}`} className="block rounded-[28px] border border-ligne bg-panneau p-6 hover:-translate-y-0.5 hover:shadow-lg transition">
                 <p className="text-sm text-attenue">Publiée le {dateFr(e.publieLe)} {e.exemple && "· exemple"}</p>
-                <h2 className="font-display text-2xl sm:text-3xl font-semibold mt-1">{e.titre}</h2>
+                <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.03em] mt-1">{e.titre}</h2>
                 <p className="mt-2 text-attenue">{e.actus.length} actus · {cats.map((c) => CATEGORIES_META[c].emoji).join(" ")}</p>
               </Link>
             </li>

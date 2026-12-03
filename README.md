@@ -6,7 +6,12 @@ Chaque lundi, une édition : la personne coche son profil (locataire, Livret A, 
 - **Gratuit** : l'édition générale, le chiffre total de la semaine et le détail de l'actu la plus importante.
 - **Abonné (4,90 €/mois ou 49 €/an)** : tous les montants, les calculs ajustables, la lettre personnalisée, les archives.
 
-En plus : une page **Marchés en direct** (CAC 40, Euro Stoxx 50, DAX, S&P 500, Nasdaq, euro-dollar, pétrole, or, bitcoin, ether) avec graphiques interactifs en courbe ou en bougies, et un bandeau de cours sur tout le site. Pour chaque marché, un encadré explique ce que son mouvement change pour ton argent.
+En plus :
+- une page **Marchés en direct** (CAC 40, Euro Stoxx 50, DAX, S&P 500, Nasdaq, euro-dollar, pétrole, or, bitcoin, ether) : carte thermique du jour, graphiques en courbe ou en bougies avec infobulle détaillée, 7 périodes (dont « depuis le 1er janvier »), comparaison de jusqu'à 4 marchés en %, moyennes mobiles 20 et 50, volume, outil « Mesurer » (variation entre deux dates), statistiques de la période (plus haut, plus bas, amplitude, volatilité) et classement des marchés. Pour chaque marché, un encadré explique ce que son mouvement change pour ton argent ;
+- **Le fil éco** (`/actus`) : les dernières nouvelles éco de la presse (Le Monde, Les Échos, franceinfo) et de Service-Public.fr, lues dans leurs flux RSS publics toutes les 15 minutes, triées par thème, avec le cours du marché concerné en direct. Seuls le titre, un court extrait et le lien sont affichés : l'article s'ouvre chez l'éditeur. Les analyses de l'édition du lundi y figurent aussi. Si aucun flux ne répond, le fil se replie sur ces analyses ;
+- un bandeau de cours sur tout le site.
+
+Design : thème clair éditorial (papier froid, encre noire, accent citron vert en « surligneur »), polices Bricolage Grotesque (titres), Instrument Sans (texte) et JetBrains Mono (chiffres).
 
 Le site fonctionne **tout de suite, sans aucun compte externe**, en « mode démo » : le paiement est simulé d'un clic. Chaque service (comptes, paiement, IA, e-mails) s'ajoute plus tard en recopiant des clés dans Vercel.
 
@@ -91,6 +96,7 @@ puis ouvre http://localhost:3000.
 - Supprimer l'édition d'exemple et publier une première vraie édition relue.
 - **Données de marché.** Les indices, devises et matières viennent pour l'instant de l'API publique non officielle de Yahoo Finance, et les cryptos de l'API publique de Binance (temps réel). C'est très bien pour tester, mais avant de faire payer des abonnés il faut une source sous licence (par exemple Twelve Data, environ 30 €/mois pour un usage commercial) : il suffit de remplacer `lib/marche/sources.ts`. Si une source ne répond pas, le site bascule seul sur des cours simulés et l'affiche clairement (étiquette « Simulation »).
 - Sur Vercel, placer les fonctions en Europe (réglage *Functions → Region : Paris cdg1*) : les cours sont mis en cache 15 secondes, donc un seul appel aux sources par tranche de 15 s, quel que soit le nombre de visiteurs.
+- **Fil éco.** La liste des flux est dans `lib/actus/flux.ts` (tableau `SOURCES`) : on peut en ajouter ou en retirer une ligne. Une source injoignable apparaît barrée en haut de la page `/actus`, sans rien casser.
 - Rester sur de l'information générale : jamais de recommandation sur un titre, un émetteur ou une crypto précise (règles AMF). C'est déjà inscrit dans les consignes données à l'IA.
 
 ## Organisation du code
@@ -101,7 +107,9 @@ puis ouvre http://localhost:3000.
 | `components/` | Les blocs d'interface (parcours profil, cartes d'actu, compteur animé…) |
 | `components/marche/` | Les graphiques de cours, la liste des marchés, le bandeau défilant |
 | `lib/` | Le moteur : profils, calculs d'impact, abonnement, Supabase, Stripe |
-| `lib/marche/` | Les marchés suivis, la récupération des cours (et leur simulation de secours) |
+| `lib/marche/` | Les marchés suivis, la récupération des cours (et leur simulation de secours), les indicateurs |
+| `lib/actus/` | Le fil éco : lecture des flux RSS, repérage des thèmes et du marché lié |
+| `components/actus/` | La page « Le fil éco » et le bloc d'actus de l'accueil |
 | `contenu/editions/` | Les éditions publiées (une par semaine, au format JSON) |
 | `scripts/` | Rédaction IA, vérification, envoi de la lettre |
 | `supabase/schema.sql` | Les tables de la base de données |

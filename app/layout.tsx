@@ -1,5 +1,5 @@
-import "@fontsource-variable/manrope";
-import "@fontsource-variable/unbounded";
+import "@fontsource-variable/instrument-sans";
+import "@fontsource-variable/bricolage-grotesque/opsz.css";
 import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
@@ -32,8 +32,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#07080a",
-  colorScheme: "dark",
+  themeColor: "#f2f3f5",
+  colorScheme: "light",
   viewportFit: "cover",
 };
 
@@ -41,7 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="fr" suppressHydrationWarning>
       <body className="min-h-dvh flex flex-col">
-        <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 bg-accent text-fond px-3 py-2 rounded">
+        <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 bg-accent text-encre px-3 py-2 rounded">
           Aller au contenu
         </a>
         <BandeauRelecture />

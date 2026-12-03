@@ -18,7 +18,7 @@ export default async function PageCompte() {
   const c = await etatCompte();
   return (
     <div className="mx-auto max-w-xl px-4 py-12 sm:py-16 space-y-8">
-      <h1 className="font-display text-4xl font-semibold">Mon compte</h1>
+      <h1 className="font-display text-4xl font-semibold tracking-[-0.045em] leading-[0.95]">Mon compte</h1>
 
       <section className="rounded-[28px] border border-ligne bg-panneau p-6 space-y-3">
         <p className="text-sm text-attenue">Connexion</p>
@@ -32,7 +32,7 @@ export default async function PageCompte() {
         ) : (
           <>
             <p>Tu n&apos;es pas connecté·e. Ton profil est enregistré dans ce navigateur uniquement.</p>
-            <Link href="/connexion?suite=/compte" className="inline-block rounded-full bg-accent text-fond px-5 py-2.5 font-semibold">Se connecter</Link>
+            <Link href="/connexion?suite=/compte" className="inline-block rounded-full bg-accent text-encre px-5 py-2.5 font-semibold">Se connecter</Link>
           </>
         )}
       </section>
@@ -45,7 +45,7 @@ export default async function PageCompte() {
             <button className="rounded-full border-2 border-texte px-5 py-2.5 font-semibold">Gérer ou résilier</button>
           </form>
         ) : !c.premium ? (
-          <Link href="/tarifs" className="inline-block rounded-full bg-accent text-fond px-5 py-2.5 font-semibold">S&apos;abonner</Link>
+          <Link href="/tarifs" className="inline-block rounded-full bg-accent text-encre px-5 py-2.5 font-semibold">S&apos;abonner</Link>
         ) : null}
       </section>
 

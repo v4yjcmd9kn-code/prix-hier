@@ -11,7 +11,7 @@ export default async function PageConnexion({ searchParams }: PageProps<"/connex
   return (
     <div className="mx-auto max-w-md px-4 py-14 sm:py-20">
       <div className="rounded-[28px] liseret bg-panneau p-6 sm:p-8">
-        <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight">Connexion</h1>
+        <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.045em] leading-[0.95]">Connexion</h1>
         <p className="mt-2 text-attenue">Pour t&apos;abonner, retrouver ton profil sur tous tes appareils et recevoir ta lettre personnalisée.</p>
         {sp.erreur && <p className="mt-4 rounded-xl bg-baisse-fond text-baisse px-4 py-3 text-sm">Ce lien a expiré ou a déjà servi. Demande-en un nouveau.</p>}
         <div className="mt-8">

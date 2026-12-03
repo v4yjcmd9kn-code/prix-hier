@@ -1,19 +1,23 @@
 import Link from "next/link";
+import Apparition from "@/components/Apparition";
 import FormLettre from "@/components/FormLettre";
 import HeroCockpit from "@/components/HeroCockpit";
 import Quiz from "@/components/Quiz";
-import CarteMarche from "@/components/marche/CarteMarche";
+import DernieresActus from "@/components/actus/DernieresActus";
+import CarteThermique from "@/components/marche/CarteThermique";
+import { chargerFil } from "@/lib/actus/flux";
 import { PRIX, SITE_URL, NOM_SITE } from "@/lib/config";
-import { INSTRUMENTS } from "@/lib/marche/instruments";
+
+export const revalidate = 900;
 
 const FAQ = [
   {
     q: "C'est quoi, concrètement ?",
-    r: "Chaque lundi, une édition courte avec les nouvelles économiques et réglementaires qui touchent les ménages : livrets, crédits, loyers, énergie, impôts, retraites, prestations… Pour chacune, on te dit si elle te concerne et combien elle change pour toi, en euros par an.",
+    r: "Chaque lundi, une édition courte avec les nouvelles économiques et réglementaires qui touchent les ménages : livrets, crédits, loyers, énergie, impôts, retraites, prestations… Pour chacune, on te dit si elle te concerne et combien elle change pour toi, en euros par an. Entre deux éditions, le fil éco et les marchés en direct te tiennent au courant.",
   },
   {
     q: "D'où viennent les informations ?",
-    r: "De sources officielles : Légifrance, BOFiP, Urssaf, Banque de France, Insee, service-public.fr, CRE… Chaque actu cite ses sources. Une IA aide à les lire et à rédiger, puis un humain relit tout avant publication.",
+    r: "Les éditions s'appuient sur des sources officielles : Légifrance, BOFiP, Urssaf, Banque de France, Insee, service-public.fr, CRE… Chaque actu cite ses sources. Une IA aide à les lire et à rédiger, puis un humain relit tout avant publication. Le fil éco reprend les titres publiés par la presse et les sites officiels, avec un lien vers l'article.",
   },
   {
     q: "Est-ce que vous me conseillez des placements ?",
@@ -29,21 +33,38 @@ const FAQ = [
   },
 ];
 
-
-const ATOUTS = [
-  { t: "Les marchés en direct", d: "CAC 40, Euro Stoxx, S&P 500, euro-dollar, pétrole, or, bitcoin. Courbes à balayer du doigt, cryptos à la seconde.", icone: "📈" },
-  { t: "Ton P&L personnel", d: "Chaque semaine, l'actu éco traduite en euros pour toi : livrets, crédit, loyer, énergie, carburant, impôts, retraite.", icone: "🎯" },
-  { t: "Zéro bla-bla, que des sources", d: "Légifrance, Banque de France, Insee, Urssaf, service-public.fr. Chaque chiffre est relié à son texte officiel.", icone: "🔗" },
+const ETAPES = [
+  { n: "01", t: "Tu coches ta situation", d: "Locataire ou propriétaire, livrets, crédit, voiture, chauffage. 30 secondes, aucun montant obligatoire, rien ne quitte ton navigateur." },
+  { n: "02", t: "On lit les textes officiels", d: "Chaque semaine, les nouveautés de Légifrance, de la Banque de France, de l'Insee ou de l'Urssaf sont repérées, résumées et relues par un humain." },
+  { n: "03", t: "Tu vois l'effet en euros", d: "Chaque actu est chiffrée pour toi, sur un an, avec le calcul détaillé et des curseurs pour l'ajuster à tes vrais montants." },
 ];
 
-export default function Accueil() {
+const MOTS = ["Livret A", "Crédit immo", "Loyer", "Électricité", "Carburant", "Impôts", "Retraite", "Bourse", "Inflation", "BCE"];
+
+function TitreSection({ n, sur, titre, lien }: { n: string; sur: string; titre: React.ReactNode; lien?: { href: string; l: string } }) {
+  return (
+    <div className="grid gap-4 md:grid-cols-[minmax(0,14rem)_1fr_auto] md:items-end border-t border-encre pt-5">
+      <p className="etiquette">{n} — {sur}</p>
+      <h2 className="font-display text-[2.2rem] sm:text-6xl font-semibold tracking-[-0.045em] leading-[0.95] text-balance">{titre}</h2>
+      {lien && (
+        <Link href={lien.href} className="group inline-flex items-center gap-2 text-sm font-semibold shrink-0">
+          <span className="lien">{lien.l}</span>
+          <span className="grid place-items-center size-8 rounded-full border border-encre transition-colors group-hover:bg-encre group-hover:text-white">→</span>
+        </Link>
+      )}
+    </div>
+  );
+}
+
+export default async function Accueil() {
+  const fil = await chargerFil();
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: NOM_SITE,
     url: SITE_URL,
     inLanguage: "fr-FR",
-    description: "Les marchés en direct et l'actualité économique traduite en euros pour ta situation.",
+    description: "Les marchés en direct, le fil de l'actu éco et chaque semaine l'actualité économique traduite en euros pour ta situation.",
   };
 
   return (
@@ -51,122 +72,164 @@ export default function Accueil() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       {/* ---------- Héros ---------- */}
-      <section className="mx-auto max-w-7xl px-4 pt-10 sm:pt-20 pb-48 sm:pb-32 grid gap-16 lg:gap-10 lg:grid-cols-[1.05fr_1fr] items-center">
-        <div className="apparait">
-          <p className="inline-flex items-center gap-2 rounded-full border border-ligne bg-panneau/70 px-3.5 py-1.5 text-xs font-bold">
-            <span className="size-1.5 rounded-full bg-hausse pulsation" /> Marchés en direct · actu chiffrée chaque lundi
-          </p>
-          <h1 className="mt-6 font-display font-semibold tracking-[-0.03em] text-[2.5rem] leading-[1.02] sm:text-6xl lg:text-[4.4rem]">
-            La bourse bouge.
-            <br />
-            <span className="text-accent">Ton argent aussi.</span>
-          </h1>
-          <p className="mt-6 text-lg sm:text-xl text-attenue max-w-xl leading-relaxed">
-            Les cours en direct, et chaque semaine l&apos;actu éco traduite <strong className="text-texte font-semibold">en euros, pour ta situation</strong> : Livret A, crédit, loyer, énergie, impôts.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#profil" className="rounded-full bg-accent text-fond px-7 py-3.5 font-bold text-[17px] hover:brightness-110 transition shadow-[0_12px_40px_-12px_var(--accent)]">
-              Calculer mon P&amp;L
-            </a>
-            <Link href="/marches" className="rounded-full bg-panneau border border-ligne-forte px-6 py-3.5 font-bold hover:bg-panneau-2 transition">
-              Voir les marchés
-            </Link>
+      <section className="relative">
+        <div aria-hidden className="absolute inset-0 trame opacity-60 [mask-image:linear-gradient(to_bottom,black,transparent_85%)] pointer-events-none" />
+        <div className="relative mx-auto max-w-[88rem] px-4 sm:px-6 pt-10 sm:pt-16 pb-48 sm:pb-28 grid gap-14 lg:gap-12 lg:grid-cols-[1.3fr_1fr] items-center">
+          <div>
+            <p className="etiquette apparait flex items-center gap-2">
+              <span className="size-1.5 rounded-full bg-hausse pulsation" /> Marchés en direct · Fil éco · Impact chiffré chaque lundi
+            </p>
+            <h1 className="revele mt-6 font-display font-semibold tracking-[-0.055em] leading-[0.9] text-[3.3rem] min-[400px]:text-[3.8rem] sm:text-[4.8rem] xl:text-[5.9rem]">
+              <span><span>La bourse bouge.</span></span>
+              <span><span><span className="surligne surligne-anime">Ton argent</span></span></span>
+              <span><span>aussi.</span></span>
+            </h1>
+            <p className="apparait mt-7 text-lg sm:text-xl text-attenue max-w-xl leading-relaxed [animation-delay:.25s]">
+              Les cours en direct, l&apos;actu éco du jour, et chaque semaine ce qu&apos;elle change <strong className="text-texte font-semibold">pour toi, en euros</strong> : Livret A, crédit, loyer, énergie, impôts.
+            </p>
+            <div className="apparait mt-9 flex flex-wrap gap-3 [animation-delay:.35s]">
+              <a href="#impact" className="group inline-flex items-center gap-3 rounded-full bg-encre text-white pl-6 pr-2 py-2 font-semibold text-[17px]">
+                Calculer mon impact
+                <span className="grid place-items-center size-10 rounded-full bg-accent text-encre transition-transform duration-300 group-hover:rotate-[-45deg]" aria-hidden>→</span>
+              </a>
+              <Link href="/marches" className="inline-flex items-center rounded-full border border-encre px-6 py-3 font-semibold hover:bg-encre hover:text-white transition-colors">
+                Voir les marchés
+              </Link>
+            </div>
+            <p className="mt-6 text-sm text-discret">Sans inscription · 30 secondes · aucune donnée bancaire</p>
           </div>
-          <p className="mt-6 text-sm text-discret">Sans inscription · 30 secondes · aucune donnée bancaire</p>
-        </div>
-        <div className="px-3 sm:px-8 lg:px-4">
-          <HeroCockpit />
+          <div className="px-3 sm:px-10 lg:px-4">
+            <HeroCockpit />
+          </div>
         </div>
       </section>
 
-      {/* ---------- Marchés ---------- */}
-      <section className="mx-auto max-w-7xl px-4">
-        <div className="flex items-end justify-between gap-4">
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Les marchés, maintenant</h2>
-          <Link href="/marches" className="text-sm font-bold text-accent hover:underline underline-offset-4 shrink-0">Tout voir →</Link>
-        </div>
-        <div className="mt-5 -mx-4 px-4 flex gap-3 overflow-x-auto sans-barre snap-x snap-mandatory pb-2">
-          {INSTRUMENTS.map((i) => (
-            <div key={i.id} className="snap-start">
-              <CarteMarche inst={i} />
+      {/* ---------- Bandeau de mots ---------- */}
+      <div className="border-y border-encre bg-accent overflow-hidden py-4" aria-hidden>
+        <div className="defile flex w-max" style={{ animationDuration: "40s" }}>
+          {[0, 1].map((k) => (
+            <div key={k} className="flex shrink-0 items-center">
+              {MOTS.map((m) => (
+                <span key={m} className="flex items-center font-display text-3xl sm:text-5xl font-semibold tracking-[-0.04em] text-encre px-6">
+                  {m}
+                  <svg viewBox="0 0 20 20" className="ml-12 size-5 sm:size-7" aria-hidden><path d="M10 0 12.5 7.5 20 10 12.5 12.5 10 20 7.5 12.5 0 10 7.5 7.5Z" fill="currentColor" /></svg>
+                </span>
+              ))}
             </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ---------- Marchés ---------- */}
+      <section className="mx-auto max-w-[88rem] px-4 sm:px-6 pt-24">
+        <Apparition>
+          <TitreSection n="01" sur="Marchés" titre={<>Les marchés, <span className="text-discret">maintenant.</span></>} lien={{ href: "/marches", l: "Ouvrir les graphiques" }} />
+        </Apparition>
+        <Apparition delai={0.1}>
+          <CarteThermique className="mt-8" />
+        </Apparition>
+        <p className="mt-3 text-xs text-discret">Variation du jour. Plus la couleur est franche, plus ça bouge. Touche une tuile pour ouvrir son graphique.</p>
+      </section>
+
+      {/* ---------- Fil éco ---------- */}
+      <section className="mx-auto max-w-[88rem] px-4 sm:px-6 pt-24">
+        <Apparition>
+          <TitreSection n="02" sur="Le fil éco" titre={<>Ce qui fait bouger <span className="text-discret">ton argent.</span></>} lien={{ href: "/actus", l: "Tout le fil" }} />
+        </Apparition>
+        <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
+          <p className="text-attenue leading-relaxed text-[15px]">
+            Les dernières nouvelles éco, triées par thème. Quand une actu touche un marché, son cours s&apos;affiche à côté, en direct.
+          </p>
+          <Apparition delai={0.1}>
+            <DernieresActus actus={fil.actus.slice(0, 6)} />
+          </Apparition>
+        </div>
+      </section>
+
+      {/* ---------- Impact personnel ---------- */}
+      <section id="impact" className="mx-auto max-w-[88rem] px-4 sm:px-6 pt-24 scroll-mt-28">
+        <Apparition>
+          <TitreSection n="03" sur="Ton impact" titre={<>8 questions. <span className="surligne">Ton chiffre</span> de la semaine.</>} />
+        </Apparition>
+        <p className="mt-6 mb-8 text-attenue text-lg max-w-2xl md:ml-[calc(14rem+1rem)]">Coche ta situation : ton impact se recalcule à chaque réponse.</p>
+        <Quiz />
+      </section>
+
+      {/* ---------- Comment ça marche ---------- */}
+      <section className="mx-auto max-w-[88rem] px-4 sm:px-6 pt-24">
+        <Apparition>
+          <TitreSection n="04" sur="Méthode" titre={<>De la loi à <span className="text-discret">ton compte en banque.</span></>} lien={{ href: "/methode", l: "Méthode et sources" }} />
+        </Apparition>
+        <div className="mt-8 grid md:grid-cols-3 border-l border-ligne">
+          {ETAPES.map((e, i) => (
+            <Apparition key={e.n} delai={i * 0.08} className="border-r border-b border-t md:border-t-0 border-ligne p-6 sm:p-8 first:border-t-0">
+              <p className="font-display text-7xl font-semibold tracking-[-0.06em] text-panneau-3 leading-none">{e.n}</p>
+              <h3 className="mt-6 text-xl font-semibold tracking-tight">{e.t}</h3>
+              <p className="mt-2 text-attenue leading-relaxed">{e.d}</p>
+            </Apparition>
           ))}
         </div>
       </section>
 
-      {/* ---------- P&L ---------- */}
-      <section id="profil" className="mx-auto max-w-7xl px-4 pt-24 scroll-mt-28">
-        <div className="max-w-2xl mb-8">
-          <p className="text-sm font-bold uppercase tracking-[0.14em] text-accent">Ton P&amp;L personnel</p>
-          <h2 className="mt-3 font-display text-3xl sm:text-5xl font-semibold tracking-tight">8 questions. Ton chiffre de la semaine.</h2>
-          <p className="mt-4 text-attenue text-lg">Coche ta situation : ton P&amp;L se recalcule à chaque réponse.</p>
-        </div>
-        <Quiz />
-      </section>
-
-      {/* ---------- Atouts ---------- */}
-      <section className="mx-auto max-w-7xl px-4 pt-24 grid gap-3 md:grid-cols-3">
-        {ATOUTS.map((a) => (
-          <div key={a.t} className="rounded-[28px] bg-panneau border border-ligne p-6 sm:p-7">
-            <span className="grid place-items-center size-12 rounded-2xl bg-panneau-3 text-2xl" aria-hidden>{a.icone}</span>
-            <h3 className="mt-5 text-xl font-bold">{a.t}</h3>
-            <p className="mt-2 text-attenue leading-relaxed">{a.d}</p>
-          </div>
-        ))}
-      </section>
-
       {/* ---------- Tarifs ---------- */}
-      <section className="mx-auto max-w-7xl px-4 pt-24">
-        <h2 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight max-w-2xl">Moins cher qu&apos;un café par semaine.</h2>
-        <div className="mt-8 grid gap-3 md:grid-cols-2 max-w-4xl">
-          <div className="rounded-[28px] bg-panneau border border-ligne p-7 space-y-4">
-            <p className="font-bold text-attenue">Gratuit</p>
-            <p className="font-display text-5xl font-semibold">0 €</p>
-            <ul className="space-y-2.5 text-attenue">
-              <li>✓ Les marchés en direct</li>
-              <li>✓ L&apos;édition générale chaque lundi</li>
-              <li>✓ Ton P&amp;L total et ta plus grosse actu</li>
+      <section className="mx-auto max-w-[88rem] px-4 sm:px-6 pt-24">
+        <Apparition>
+          <TitreSection n="05" sur="Tarifs" titre={<>Moins cher qu&apos;un café <span className="text-discret">par semaine.</span></>} lien={{ href: "/tarifs", l: "Détail des offres" }} />
+        </Apparition>
+        <div className="mt-8 grid gap-4 md:grid-cols-2 md:ml-[calc(14rem+1rem)] max-w-5xl">
+          <div className="rounded-[28px] carte p-7 sm:p-8 flex flex-col">
+            <p className="etiquette">Gratuit</p>
+            <p className="mt-3 font-display text-6xl font-semibold tracking-[-0.05em]">0 €</p>
+            <ul className="mt-6 space-y-3 text-attenue">
+              {["Les marchés en direct et leurs graphiques", "Le fil éco, mis à jour toute la journée", "L'édition générale chaque lundi", "Ton impact total et ta plus grosse actu"].map((x) => (
+                <li key={x} className="flex gap-3"><span className="text-texte">—</span>{x}</li>
+              ))}
             </ul>
           </div>
-          <div className="liseret rounded-[28px] bg-panneau-2 p-7 space-y-4 relative overflow-hidden">
-            <div aria-hidden className="absolute -right-10 -top-10 size-48 rounded-full bg-accent/20 blur-3xl" />
-            <p className="relative font-bold text-accent">Abonné</p>
-            <p className="relative font-display text-5xl font-semibold">{PRIX.mensuel.montant}<span className="text-lg font-sans font-semibold text-attenue"> / mois</span></p>
-            <ul className="relative space-y-2.5 text-texte/90">
-              <li>✓ Chaque actu chiffrée et son calcul ajustable</li>
-              <li>✓ Le graphique de ton P&amp;L, semaine après semaine</li>
-              <li>✓ La lettre personnalisée du lundi</li>
-              <li>✓ Toutes les archives recalculées pour toi</li>
+          <div className="rounded-[28px] bg-encre text-white p-7 sm:p-8 relative overflow-hidden grain flex flex-col">
+            <div aria-hidden className="absolute -right-16 -top-16 size-64 rounded-full bg-accent/20 blur-3xl" />
+            <p className="relative font-mono text-[11px] uppercase tracking-[0.08em] text-accent">Abonné</p>
+            <p className="relative mt-3 font-display text-6xl font-semibold tracking-[-0.05em]">{PRIX.mensuel.montant}<span className="text-lg font-sans font-medium tracking-normal text-white/55"> / mois</span></p>
+            <ul className="relative mt-6 space-y-3 text-white/80">
+              {["Chaque actu chiffrée, avec son calcul ajustable", "Le graphique de ton impact, semaine après semaine", "La lettre personnalisée du lundi", "Toutes les archives recalculées pour toi"].map((x) => (
+                <li key={x} className="flex gap-3"><span className="text-accent">✓</span>{x}</li>
+              ))}
             </ul>
-            <Link href="/tarifs" className="relative inline-block rounded-full bg-accent text-fond px-6 py-3 font-bold">S&apos;abonner</Link>
+            <Link href="/tarifs" className="relative mt-8 self-start rounded-full bg-accent text-encre px-6 py-3 font-semibold hover:brightness-95">S&apos;abonner</Link>
           </div>
         </div>
       </section>
 
       {/* ---------- FAQ ---------- */}
-      <section className="mx-auto max-w-3xl px-4 pt-24">
-        <h2 className="text-3xl font-bold tracking-tight">Questions fréquentes</h2>
-        <div className="mt-6 space-y-2">
+      <section className="mx-auto max-w-[88rem] px-4 sm:px-6 pt-24">
+        <Apparition>
+          <TitreSection n="06" sur="Questions" titre="Questions fréquentes." />
+        </Apparition>
+        <div className="mt-6 md:ml-[calc(14rem+1rem)] max-w-4xl border-t border-ligne">
           {FAQ.map((f) => (
-            <details key={f.q} className="group rounded-3xl bg-panneau border border-ligne px-5 py-4 open:bg-panneau-2">
-              <summary className="flex items-center justify-between gap-4 font-semibold">
+            <details key={f.q} className="group border-b border-ligne">
+              <summary className="flex items-center justify-between gap-6 py-5 text-lg sm:text-xl font-semibold tracking-tight">
                 {f.q}
-                <span className="grid place-items-center size-7 shrink-0 rounded-full bg-panneau-3 text-lg transition-transform group-open:rotate-45" aria-hidden>+</span>
+                <span className="grid place-items-center size-9 shrink-0 rounded-full border border-ligne-forte text-lg transition-all duration-300 group-open:rotate-45 group-open:bg-encre group-open:text-white group-open:border-encre" aria-hidden>+</span>
               </summary>
-              <p className="mt-3 text-attenue leading-relaxed">{f.r}</p>
+              <p className="pb-6 -mt-1 text-attenue leading-relaxed max-w-3xl">{f.r}</p>
             </details>
           ))}
         </div>
       </section>
 
       {/* ---------- Lettre ---------- */}
-      <section className="mx-auto max-w-7xl px-4 pt-24">
-        <div className="liseret rounded-[32px] bg-panneau p-8 sm:p-12 grid gap-6 lg:grid-cols-2 items-center">
-          <div>
-            <h2 className="font-display text-2xl sm:text-4xl font-semibold tracking-tight">La lettre du lundi, gratuite.</h2>
-            <p className="mt-2 text-attenue">Cinq minutes de lecture, l&apos;essentiel de la semaine. Désinscription en un clic.</p>
+      <section className="mx-auto max-w-[88rem] px-4 sm:px-6 pt-24">
+        <div className="rounded-[36px] bg-accent text-encre p-8 sm:p-14 grid gap-8 lg:grid-cols-[1.2fr_1fr] items-end relative overflow-hidden">
+          <svg aria-hidden viewBox="0 0 400 200" className="absolute right-0 top-0 w-[28rem] opacity-[0.12]"><path d="M0 170 60 120l50 30 70-80 60 40 80-90 80 40" fill="none" stroke="currentColor" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <div className="relative">
+            <p className="font-mono text-[11px] uppercase tracking-[0.08em]">La lettre du lundi</p>
+            <h2 className="mt-3 font-display text-4xl sm:text-6xl font-semibold tracking-[-0.045em] leading-[0.95]">L&apos;essentiel de la semaine, gratuit.</h2>
+            <p className="mt-4 max-w-md opacity-75">Cinq minutes de lecture le lundi matin. Désinscription en un clic.</p>
           </div>
-          <FormLettre sombre />
+          <div className="relative">
+            <FormLettre />
+          </div>
         </div>
       </section>
     </>
