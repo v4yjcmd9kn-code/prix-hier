@@ -81,7 +81,8 @@ export default function Entete() {
             </Link>
           </div>
         </div>
-        <BandeauCours />
+        {/* Le bandeau des cours ne s'affiche que sur la page Marchés, pour garder les autres pages calmes. */}
+        {chemin.startsWith("/marches") && <BandeauCours />}
       </header>
 
       {/* Barre d'onglets mobile, façon application */}

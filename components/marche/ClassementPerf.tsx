@@ -10,6 +10,7 @@ const PERIODES_CLASSEMENT: Periode[] = ["1M", "6M", "YTD", "1A", "5A"];
 export default function ClassementPerf({ onSelection }: { onSelection?: (id: string) => void }) {
   const [periode, setPeriode] = useState<Periode>("1A");
   const [perfs, setPerfs] = useState<{ id: string; perf: number; simule: boolean }[] | null>(null);
+  const [tout, setTout] = useState(false);
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -50,7 +51,7 @@ export default function ClassementPerf({ onSelection }: { onSelection?: (id: str
       </div>
 
       <ol className="mt-6 divide-y divide-ligne border-y border-ligne">
-        {(perfs ?? INSTRUMENTS.map((i) => ({ id: i.id, perf: 0, simule: false }))).map((p, rang) => {
+        {(perfs ?? INSTRUMENTS.map((i) => ({ id: i.id, perf: 0, simule: false }))).slice(0, tout ? undefined : 5).map((p, rang) => {
           const inst = instrumentParId(p.id)!;
           const largeur = perfs ? (Math.abs(p.perf) / max) * 50 : 0;
           return (
@@ -76,6 +77,11 @@ export default function ClassementPerf({ onSelection }: { onSelection?: (id: str
           );
         })}
       </ol>
+      {!tout && (
+        <button type="button" onClick={() => setTout(true)} className="mt-4 rounded-full border border-ligne-forte px-4 py-2 text-sm font-semibold hover:bg-encre hover:text-white hover:border-encre transition-colors">
+          Voir les {INSTRUMENTS.length} marchés
+        </button>
+      )}
       <p className="mt-3 text-[11px] text-discret">
         Performance en devise de cotation (points, dollars ou euros), hors dividendes. Les performances passées ne préjugent pas des performances futures.
         {perfs?.some((p) => p.simule) && " Certaines données sont simulées faute de source disponible."}

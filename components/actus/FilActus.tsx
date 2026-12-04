@@ -39,18 +39,22 @@ function Pastilles({ a, sombre = false }: { a: ActuFil; sombre?: boolean }) {
   );
 }
 
-function Source({ a, maintenant, sombre = false }: { a: ActuFil; maintenant: number | null; sombre?: boolean }) {
+function Source({ a, maintenant, sombre = false, sansDate = false }: { a: ActuFil; maintenant: number | null; sombre?: boolean; sansDate?: boolean }) {
   return (
     <p className={`font-mono text-[11px] uppercase tracking-[0.06em] ${sombre ? "text-white/60" : "text-attenue"}`}>
       {a.type === "analyse" ? <span className="rounded bg-accent px-1.5 py-0.5 text-encre font-semibold">Analyse Mon Argent</span> : <span className={sombre ? "text-white" : "text-texte"}>{a.source}</span>}
       {a.type === "officiel" && <span className="ml-1.5 rounded border border-current px-1 text-[9px]">officiel</span>}
-      <span className="mx-1.5 opacity-40">/</span>
-      {ilYa(a.date, maintenant)}
+      {!sansDate && (
+        <>
+          <span className="mx-1.5 opacity-40">/</span>
+          {ilYa(a.date, maintenant)}
+        </>
+      )}
     </p>
   );
 }
 
-export default function FilActus({ actus, limiteInitiale = 24 }: { actus: ActuFil[]; limiteInitiale?: number }) {
+export default function FilActus({ actus, limiteInitiale = 12 }: { actus: ActuFil[]; limiteInitiale?: number }) {
   const maintenant = useMaintenant();
   const [theme, setTheme] = useState<Theme | "tout">("tout");
   const [type, setType] = useState<TypeSource | "tout">("tout");
@@ -170,14 +174,14 @@ export default function FilActus({ actus, limiteInitiale = 24 }: { actus: ActuFi
               <AnimatePresence initial={false}>
                 {g.items.map((a) => (
                   <motion.li key={a.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="border-b border-ligne">
-                    <div className="group relative grid grid-cols-[3.4rem_1fr] sm:grid-cols-[4.5rem_1fr_auto] gap-x-4 py-5 hover:bg-panneau/60 transition-colors -mx-3 px-3 rounded-xl">
+                    <div className="group relative grid grid-cols-[3.4rem_1fr] sm:grid-cols-[4.5rem_1fr_auto] gap-x-4 py-4 hover:bg-panneau/60 transition-colors -mx-3 px-3 rounded-xl">
                       <span className="font-mono text-sm text-attenue chiffres pt-0.5" suppressHydrationWarning>{heureParis(a.date)}</span>
                       <div className="min-w-0">
-                        <Source a={a} maintenant={maintenant} />
+                        <Source a={a} maintenant={maintenant} sansDate />
                         <h4 className="mt-1.5 font-display text-lg sm:text-xl leading-snug font-semibold tracking-[-0.015em] text-balance">
                           <Lien a={a} className={ETIRE}><span className="lien">{a.titre}</span></Lien>
                         </h4>
-                        {a.resume && <p className="mt-1.5 text-[15px] text-attenue leading-relaxed line-clamp-2">{a.resume}</p>}
+                        {a.resume && <p className="max-sm:hidden mt-1.5 text-[15px] text-attenue leading-relaxed line-clamp-1">{a.resume}</p>}
                         <div className="relative z-10 mt-3 w-fit"><Pastilles a={a} /></div>
                       </div>
                       <span className="hidden sm:grid place-items-center size-9 rounded-full border border-ligne-forte text-attenue transition-all group-hover:bg-encre group-hover:text-white group-hover:border-encre self-start" aria-hidden>
@@ -194,7 +198,7 @@ export default function FilActus({ actus, limiteInitiale = 24 }: { actus: ActuFi
 
       {filtrees.length > limite && (
         <div className="mt-8 text-center">
-          <button type="button" onClick={() => setLimite((l) => l + 24)} className="rounded-full border border-encre px-6 py-3 font-semibold hover:bg-encre hover:text-white transition-colors">
+          <button type="button" onClick={() => setLimite((l) => l + 12)} className="rounded-full border border-encre px-6 py-3 font-semibold hover:bg-encre hover:text-white transition-colors">
             Voir plus d&apos;actus ({filtrees.length - limite})
           </button>
         </div>

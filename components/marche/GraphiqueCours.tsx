@@ -608,15 +608,14 @@ export default function GraphiqueCours({ id, compact = false, hauteur = 360, per
                 { l: "Sous le plus haut", v: fmtPct(stats.ecartAuHaut), c: stats.ecartAuHaut < -0.005 ? "text-baisse" : "", aide: "Distance du dernier cours au sommet" },
                 { l: "Volatilité", v: stats.volatilite !== null ? `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(stats.volatilite)} %` : "—", aide: "Annualisée : plus c'est haut, plus ça secoue" },
               ].map((s) => (
-                <div key={s.l} className="border-r border-b border-ligne px-3.5 py-3">
+                <div key={s.l} className="border-r border-b border-ligne px-3.5 py-3 cursor-help" title={s.aide}>
                   <dt className="etiquette !text-[10px]">{s.l}</dt>
                   <dd className={`mt-1 font-semibold chiffres text-[15px] ${s.c ?? ""}`}>{s.v}</dd>
-                  <dd className="text-[11px] text-discret leading-snug">{s.aide}</dd>
                 </div>
               ))}
             </dl>
           )}
-          <p className="mt-3 text-[11px] text-discret">Molette pour zoomer, cliquer-glisser pour se déplacer, double-clic sur l&apos;axe pour réinitialiser. Indicateurs pédagogiques, pas des signaux d&apos;achat ou de vente.</p>
+          <p className="mt-3 text-[11px] text-discret" title="Molette pour zoomer, cliquer-glisser pour se déplacer, double-clic sur l'axe pour réinitialiser.">Molette pour zoomer · indicateurs pédagogiques, pas des signaux d&apos;achat ou de vente.</p>
         </>
       )}
     </div>
