@@ -96,7 +96,7 @@ export default function Quiz() {
           <motion.div className="h-full bg-accent" animate={{ width: `${progression}%` }} transition={{ type: "spring", stiffness: 120, damping: 20 }} />
         </div>
 
-        <div className="relative mt-7 min-h-[320px]">
+        <div className="relative mt-7 min-h-[260px] sm:min-h-[320px]">
           <AnimatePresence mode="wait" custom={sens} initial={false}>
             <motion.div
               key={etape}
@@ -188,7 +188,7 @@ export default function Quiz() {
       </div>
 
       {/* ---- Aperçu du P&L ---- */}
-      <aside className="lg:sticky lg:top-32 self-start rounded-[28px] bg-panneau border border-ligne p-5 sm:p-7 overflow-hidden relative">
+      <aside className="lg:sticky lg:top-24 self-start rounded-[28px] bg-panneau border border-ligne p-5 sm:p-7 overflow-hidden relative">
         <div aria-hidden className={`absolute -top-20 -right-20 size-64 rounded-full blur-3xl opacity-20 transition-colors duration-700 ${total >= 0 ? "bg-hausse" : "bg-baisse"}`} />
         <p className="relative flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-attenue">
           <span className="size-1.5 rounded-full bg-accent pulsation" /> Aperçu en direct
@@ -200,9 +200,9 @@ export default function Quiz() {
         <p className="relative mt-2 text-sm text-attenue">
           <span className="chiffres font-bold text-texte">{apercu?.nbConcernees ?? 0}</span> actu{(apercu?.nbConcernees ?? 0) > 1 ? "s" : ""} sur {apercu?.actus.length ?? 0} te concerne{(apercu?.nbConcernees ?? 0) > 1 ? "nt" : ""}
         </p>
-        <ul className="relative mt-5 space-y-1.5">
+        <ul className="relative mt-5 space-y-1.5 hidden lg:block">
           <AnimatePresence initial={false}>
-            {concernees.slice(0, 6).map((a) => (
+            {concernees.slice(0, 4).map((a) => (
               <motion.li
                 key={a.id}
                 layout
@@ -219,6 +219,7 @@ export default function Quiz() {
               </motion.li>
             ))}
           </AnimatePresence>
+          {concernees.length > 4 && <li className="px-1 pt-1 text-sm text-attenue">+ {concernees.length - 4} autre{concernees.length - 4 > 1 ? "s" : ""}</li>}
           {concernees.length === 0 && <li className="text-sm text-discret">Réponds aux questions : tes actus apparaissent ici.</li>}
         </ul>
         {apercu?.edition.exemple && <p className="relative mt-5 text-xs text-discret">Édition d&apos;exemple : chiffres illustratifs.</p>}

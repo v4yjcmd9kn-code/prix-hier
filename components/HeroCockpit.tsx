@@ -30,7 +30,6 @@ export default function HeroCockpit() {
               </p>
             </div>
           </div>
-          <span className="font-mono text-[10px] uppercase tracking-wider text-discret">Survole la courbe</span>
         </div>
         <GraphiqueCours id="cac40" compact hauteur={230} />
       </motion.div>
@@ -39,7 +38,7 @@ export default function HeroCockpit() {
         initial={{ opacity: 0, y: 30, rotate: -3 }}
         animate={{ opacity: 1, y: [0, -8, 0], rotate: -3 }}
         transition={{ opacity: { delay: 0.6, duration: 0.5 }, y: { delay: 0.6, duration: 6, repeat: Infinity, ease: "easeInOut" } }}
-        className="absolute -left-3 sm:-left-10 -bottom-36 sm:-bottom-32 w-56 sm:w-60 rounded-3xl bg-encre text-white p-4 shadow-[0_30px_70px_-25px_rgb(12_13_16/0.55)]"
+        className="hidden sm:block absolute -left-10 -bottom-32 w-56 sm:w-60 rounded-3xl bg-encre text-white p-4 shadow-[0_30px_70px_-25px_rgb(12_13_16/0.55)]"
         aria-hidden
       >
         <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-white/55">Ton impact · semaine</p>
@@ -63,15 +62,6 @@ export default function HeroCockpit() {
         </div>
       </motion.div>
 
-      <motion.div
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 1, type: "spring", stiffness: 200, damping: 18 }}
-        className="absolute -right-2 sm:-right-5 -top-5 rounded-full carte px-4 py-2 text-sm"
-        aria-hidden
-      >
-        <span className="text-attenue">Livret A</span> <span className="chiffres font-semibold text-baisse">−12 €/an</span>
-      </motion.div>
     </div>
   );
 }
